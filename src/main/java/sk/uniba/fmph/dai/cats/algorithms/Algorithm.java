@@ -117,6 +117,12 @@ public enum Algorithm {
         public boolean isRootOnly() {
             return true;
         }
+    },
+    MARCO{ /*i added*/
+        @Override
+        public boolean usesMarco() {
+            return true;
+        }
     };
 
     public boolean isRootOnly(){
@@ -148,6 +154,10 @@ public enum Algorithm {
      * @param name a string passed from the argument parser, always in ALL CAPS
      * @return whether the given string corresponds to this algorithm
      * */
+    public boolean usesMarco() {
+        return false;
+    }
+
     public boolean matchesName(String name){
         return this.name().equals(name);
     }

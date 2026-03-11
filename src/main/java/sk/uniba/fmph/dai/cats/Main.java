@@ -20,7 +20,7 @@ import java.util.Set;
 public class Main {
 
     /** whether the solver is being run from an IDE*/
-    private static final boolean TESTING = false;
+    private static final boolean TESTING = true;
     /** whether the solver is being run from an IDE through the API*/
     private static final boolean API = false;
 
@@ -76,7 +76,7 @@ public class Main {
         observation = dataFactory.getOWLClassAssertionAxiom(toothache, john);
 
         CatsAbducer abducer = new CatsAbducer(backgroundKnowledge, observation);
-        abducer.setAlgorithm(Algorithm.MHS_MXP);
+        abducer.setAlgorithm(Algorithm.MARCO);
         abducer.solveAbduction();
         Set<IExplanation> explanations = abducer.getExplanations();
         explanations.forEach(System.out::println);
@@ -90,7 +90,9 @@ public class Main {
             ArgumentParser argumentParser = new ArgumentParser();
             argumentParser.parse(args);
 
-            AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Configuration.ALGORITHM);
+
+            /*Configuration.ALGORITHM*/
+            AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO);
             solver.solve();
 
         } catch(Throwable e){
