@@ -29,9 +29,7 @@ public class Main {
     //private static final String TOOTHACHE = "in/toothache.in";
     private static final String TOOTHACHE = "in/toothache.in";
 
-    private static final String TEST1 = "ore_ont_7828_1768386529480__ABD1768386936835.in";
-
-    private static final String INPUT_FILE = TOOTHACHE;
+    private static final String INPUT_FILE = "in/toothache.in";
 
     public static void main(String[] args) throws Exception {
 
@@ -92,7 +90,9 @@ public class Main {
 
 
             /*Configuration.ALGORITHM*/
+            Configuration.ALGORITHM =Algorithm.MARCO;
             AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO);
+            System.out.println(Configuration.ALGORITHM);
             solver.solve();
 
         } catch(Throwable e){
