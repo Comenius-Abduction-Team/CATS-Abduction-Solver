@@ -29,6 +29,7 @@ public class MarcoTreeBuilder implements ITreeBuilder {
 
 
     private MapArrayNumberedAxioms numberedAbducibles;
+    private List<OWLAxiom> orderedAbducibles;
 
     public MarcoTreeBuilder(AlgorithmSolver solver){
         this.solver = solver;
@@ -60,19 +61,18 @@ public class MarcoTreeBuilder implements ITreeBuilder {
 
     @Override
     public TreeNode createRoot(){
-        //System.out.print("\ncalling Marco createRoot()");
+        System.out.print("\ncalling Marco createRoot()");
 
         TreeNode root = new TreeNode();
         root.path = new ArrayList<>();
         root.depth = TreeNode.DEFAULT_DEPTH;
 
         return root;
-
-
     }
 
     @Override
     public TreeNode createChildNode(TreeNode parent, Explanation label){
+        System.out.print("\ncalling Marco createChildNode()");
         TreeNode node = new TreeNode();
 
         node.path = new ArrayList<>(label.getAxioms());
@@ -105,23 +105,21 @@ public class MarcoTreeBuilder implements ITreeBuilder {
 
         iteratedChildren = new ArrayList<>();
 
-        int lastIndex = 0;
+        int startIndex = 0;
 
         if(node.path != null && !node.path.isEmpty()){
-            for(OWLAxiom ax : node.path){
-                int idx = numberedAbducibles.getIndex(ax);
-                if(idx > lastIndex){
-                    lastIndex = idx;
-                    }
-                }
-            }
 
-        for(int i = lastIndex + 1; i <= numberedAbducibles.size(); i++){
-            OWLAxiom ax = numberedAbducibles.getAxiomByIndex(i);
-            if(ax != null){
-                iteratedChildren.add(ax);
-                }
-            }
+            OWLAxiom last = null;
+
+            for(OWLAxiom ax : node.path)
+                last = ax;
+
+            startIndex = orderedAbducibles.indexOf(last) + 1;
+        }
+
+        for(int i = startIndex; i < orderedAbducibles.size(); i++){
+            iteratedChildren.add(orderedAbducibles.get(i));
+        }
 
         return true;
 
