@@ -359,6 +359,7 @@ public class ToothacheTest extends AlgorithmTestBase {
 
     }
 
+<<<<<<< HEAD
     // ------- HS-DAG -------
 
     @Test
@@ -373,6 +374,13 @@ public class ToothacheTest extends AlgorithmTestBase {
     @Override
     void hsdagNoNeg() {
         super.hsdagNoNeg();
+=======
+    @Test
+    @Override
+    void marco() {
+
+        super.marco();
+>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
         solve();
         testExplanationsFound(3);
 
@@ -380,6 +388,7 @@ public class ToothacheTest extends AlgorithmTestBase {
 
     @Test
     @Override
+<<<<<<< HEAD
     void hsdagSymbolAbd() {
         super.hsdagSymbolAbd();
         solve();
@@ -411,6 +420,11 @@ public class ToothacheTest extends AlgorithmTestBase {
     @Override
     void hsdagMxpNoNeg() {
         super.hsdagMxpNoNeg();
+=======
+    void marcoNoNeg() {
+
+        super.marcoNoNeg();
+>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
         solve();
         testExplanationsFound(3);
 
@@ -418,8 +432,14 @@ public class ToothacheTest extends AlgorithmTestBase {
 
     @Test
     @Override
+<<<<<<< HEAD
     void hsdagMxpSymbolAbd() {
         super.hsdagMxpSymbolAbd();
+=======
+    void marcoSymbolAbd() {
+
+        super.marcoSymbolAbd();
+>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
         solve();
         testExplanationsFound(2);
 
@@ -427,8 +447,14 @@ public class ToothacheTest extends AlgorithmTestBase {
 
     @Test
     @Override
+<<<<<<< HEAD
     void hsdagMxpSymbolAbdNoNeg() {
         super.hsdagMxpSymbolAbdNoNeg();
+=======
+    void marcoSymbolAbdNoNeg() {
+
+        super.marcoSymbolAbdNoNeg();
+>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
         solve();
         testExplanationsFound(2);
 

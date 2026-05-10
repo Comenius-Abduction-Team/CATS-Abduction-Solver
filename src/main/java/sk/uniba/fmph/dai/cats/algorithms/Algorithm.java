@@ -118,9 +118,9 @@ public enum Algorithm {
             return true;
         }
     },
-    MARCO{ /*i added*/
+    MARCO{
         @Override
-        public boolean usesMarco() {
+        public boolean isMarco() {
             return true;
         }
     };
@@ -133,6 +133,10 @@ public enum Algorithm {
     }
 
     public boolean isRcTree(){
+        return false;
+    }
+
+    public boolean isMarco() {
         return false;
     }
 

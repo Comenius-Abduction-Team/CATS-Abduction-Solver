@@ -361,6 +361,7 @@ public class ExtractingModel91Test extends AlgorithmTestBase {
 
     }
 
+<<<<<<< HEAD
     // ------- HS-DAG -------
 
     @Test
@@ -369,12 +370,29 @@ public class ExtractingModel91Test extends AlgorithmTestBase {
         super.hsdag();
         solve();
         testExplanationsFound(7);
+=======
+
+    @Test
+    @Override
+    void marco() {
+
+        super.marco();
+        solve();
+        testExplanationsFound(7);
+
+>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
     }
 
     @Test
     @Override
+<<<<<<< HEAD
     void hsdagNoNeg() {
         super.hsdagNoNeg();
+=======
+    void marcoNoNeg() {
+
+        super.marcoNoNeg();
+>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
         solve();
         testExplanationsFound(0);
 
@@ -382,8 +400,14 @@ public class ExtractingModel91Test extends AlgorithmTestBase {
 
     @Test
     @Override
+<<<<<<< HEAD
     void hsdagSymbolAbd() {
         super.hsdagSymbolAbd();
+=======
+    void marcoSymbolAbd() {
+
+        super.marcoSymbolAbd();
+>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
         solve();
         testExplanationsFound(2);
 
@@ -391,6 +415,7 @@ public class ExtractingModel91Test extends AlgorithmTestBase {
 
     @Test
     @Override
+<<<<<<< HEAD
     void hsdagSymbolAbdNoNeg() {
         super.hsdagSymbolAbdNoNeg();
         solve();
@@ -431,6 +456,11 @@ public class ExtractingModel91Test extends AlgorithmTestBase {
     @Override
     void hsdagMxpSymbolAbdNoNeg() {
         super.hsdagMxpSymbolAbdNoNeg();
+=======
+    void marcoSymbolAbdNoNeg() {
+
+        super.marcoSymbolAbdNoNeg();
+>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
         solve();
         testExplanationsFound(0);
 

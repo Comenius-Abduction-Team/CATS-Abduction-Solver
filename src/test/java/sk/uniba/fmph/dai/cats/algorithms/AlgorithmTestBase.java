@@ -500,7 +500,28 @@ public abstract class AlgorithmTestBase {
         setSymbolAbdNoNeg();
     }
 
-    // ------- HS-DAG -------
+    // ------- MARCO -------
+
+    void marco(){
+        setMarco();
+    }
+
+    void marcoNoNeg(){
+        setMarco();
+        setNoNeg();
+    }
+
+    void marcoSymbolAbd(){
+        setMarco();
+        setSymbolAbd();
+    }
+
+    void marcoSymbolAbdNoNeg(){
+        setMarco();
+        setSymbolAbdNoNeg();
+    }
+
+    
 
     void hsdag(){
         setHsdag();
