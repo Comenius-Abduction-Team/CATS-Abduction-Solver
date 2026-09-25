@@ -141,6 +141,7 @@ public class MarcoTreeBuilder implements ITreeBuilder {
         // generates children, but prunes them before adding
         for (int i = lastIndex + 1; i <= numberedAbducibles.size(); i++) {
 
+
             OWLAxiom ax = numberedAbducibles.getAxiomByIndex(i);
             if (ax == null) continue;
 
@@ -149,10 +150,10 @@ public class MarcoTreeBuilder implements ITreeBuilder {
             newSet.add(ax);
             BitSet mask = nodeProcessor.toMask(newSet);
 
+
             // pruning
             if (nodeProcessor.map.isKnown(mask)) continue;
             if (nodeProcessor.map.hasInconsistentSubset(mask)) continue;
-            if (nodeProcessor.map.hasConsistentSuperset(mask)) continue;
 
 
             // only adds children that survive pruning

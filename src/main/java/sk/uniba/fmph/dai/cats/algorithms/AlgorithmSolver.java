@@ -3,9 +3,7 @@ package sk.uniba.fmph.dai.cats.algorithms;
 import org.semanticweb.owlapi.model.OWLAxiom;
 import sk.uniba.fmph.dai.cats.algorithms.hsdag.HsdagBuilder;
 import sk.uniba.fmph.dai.cats.algorithms.hst.HstTreeBuilder;
-import sk.uniba.fmph.dai.cats.algorithms.marco.MarcoNodeProcessor;
-import sk.uniba.fmph.dai.cats.algorithms.marco.MarcoTreeBuilder;
-import sk.uniba.fmph.dai.cats.algorithms.marco.SubsetMapManager;
+import sk.uniba.fmph.dai.cats.algorithms.marco.*;
 import sk.uniba.fmph.dai.cats.algorithms.mhs.MhsTreeBuilder;
 import sk.uniba.fmph.dai.cats.algorithms.mxp.MxpNodeProcessor;
 import sk.uniba.fmph.dai.cats.algorithms.mxp.QxpNodeProcessor;
@@ -67,7 +65,6 @@ public class AlgorithmSolver {
 
     protected AlgorithmSolver(Algorithm algorithm, Loader loader, ExplanationManager explanationManager,
                               ProgressManager progressManager, MetricsThread metricsThread) {
-        /*inicializacia novych instancii*/
         this.loader = loader;
 
         metrics = new MetricsManager(metricsThread);
@@ -137,7 +134,8 @@ public class AlgorithmSolver {
         else if (algorithm.usesQxp())
             nodeProcessor = new QxpNodeProcessor(this);
         else if (algorithm.isMarco()) {
-            nodeProcessor = new MarcoNodeProcessor(this);
+            //nodeProcessor = new MarcoNodeProcessor(this);
+            nodeProcessor = new MarcoNodeProcessorReverseOrder(this);
         }
         else
             nodeProcessor = new ClassicNodeProcessor(this);
@@ -153,7 +151,8 @@ public class AlgorithmSolver {
         else if (algorithm.isRootOnly())
             treeBuilder = new RootOnlyTreeBuilder(this);
         else if (algorithm.isMarco())
-            treeBuilder = new MarcoTreeBuilder(this, (MarcoNodeProcessor) nodeProcessor);
+            //treeBuilder = new MarcoTreeBuilder(this, (MarcoNodeProcessor) nodeProcessor);
+            treeBuilder = new MarcoTreeBuilderReverseOrder(this,  (MarcoNodeProcessor) nodeProcessor);
         else
             treeBuilder = new MhsTreeBuilder(this);
     }
@@ -458,6 +457,11 @@ public class AlgorithmSolver {
     }
 
     private boolean isInvalidPath(TreeNode parent, OWLAxiom edgeLabel){
+        // Reverse MARCO stores excluded axioms in the path.  Excluding both
+        // complementary axioms is valid (the candidate then contains neither),
+        // unlike the normal algorithms where the path is the candidate itself.
+        if (treeBuilder instanceof MarcoTreeBuilderReverseOrder)
+            return edgeLabel.equals(loader.getObservationAxiom());
         return parent.path.contains(AxiomManager.getComplementOfOWLAxiom(loader, edgeLabel)) ||
                 edgeLabel.equals(loader.getObservationAxiom());
     }

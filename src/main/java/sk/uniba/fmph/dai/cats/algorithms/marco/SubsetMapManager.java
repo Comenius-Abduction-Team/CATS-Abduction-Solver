@@ -199,6 +199,22 @@ public class SubsetMapManager {
     }
 
 
+
+    boolean hasConsistentSupersetAtDistance(BitSet mask, int maxDistance) {
+        for (BitSet stored : knownConsistent) {
+            BitSet tmp = (BitSet) stored.clone();
+            tmp.and(mask);
+            if (tmp.equals(mask)) {
+                int distance = stored.cardinality() - mask.cardinality();
+                if (distance <= maxDistance) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+
     public int inconsistentBasisSize(){
         return minimalInconsistent.size();
     }

@@ -15,7 +15,7 @@ import java.util.Set;
 
 public class MarcoNodeProcessor implements INodeProcessor {
 
-    private final AlgorithmSolver solver;
+    final AlgorithmSolver solver;
     final SubsetMapManager map;
     private final ExplanationManager explanationManager;
     private MapArrayNumberedAxioms numbered;
@@ -62,8 +62,7 @@ public class MarcoNodeProcessor implements INodeProcessor {
         if (map.hasConsistentSuperset(mask)) {
             return true;
         }
-        //o
-        // therwise keep this child
+        //otherwise keep this child
         return false;
     }
 
@@ -163,6 +162,8 @@ public class MarcoNodeProcessor implements INodeProcessor {
         Set<OWLAxiom> S = new HashSet<>(explanation.getAxioms()); //set of axioms that form the possible explanation
         BitSet mask = toMask(S); //bitmask representation of S
 
+
+
         if (map.isKnown(mask)) { //status of S already known, skip it
             return 0;
         }
@@ -194,6 +195,8 @@ public class MarcoNodeProcessor implements INodeProcessor {
             solver.explanationManager.addPossibleExplanation(
                     solver.createExplanationFromAxioms(S)
             );
+            // No superset can be a minimal explanation once this set is found.
+            return 1;
         }
 
         return 0;
@@ -202,7 +205,7 @@ public class MarcoNodeProcessor implements INodeProcessor {
 
     @Override
     public boolean shouldCloseNode(int explanationsFound) {
-        return false;
+        return explanationsFound > 0;
     }
 
     @Override
@@ -215,7 +218,6 @@ public class MarcoNodeProcessor implements INodeProcessor {
 
     @Override
     public void storeAbduciblesIfNeeded(sk.uniba.fmph.dai.cats.algorithms.IAbducibleAxioms abducibles) {
-        //mozno netrba tuto funkciu??
         numbered = (MapArrayNumberedAxioms) abducibles;
 
         int i = 1;
