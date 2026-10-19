@@ -3,3 +3,4 @@
 -t: 14400
 -r: false
 -n: false
+-alg: marco

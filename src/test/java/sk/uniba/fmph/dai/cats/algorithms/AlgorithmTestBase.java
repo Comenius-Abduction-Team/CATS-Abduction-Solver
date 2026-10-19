@@ -310,6 +310,10 @@ public abstract class AlgorithmTestBase {
 
     private void setHsdagMxp(){abducer.setAlgorithm(Algorithm.HSDAG_MXP);}
 
+    private void setMarco(){
+        abducer.setAlgorithm(Algorithm.MARCO);
+    } //treba pridat Marco
+
     private void setNoNeg(){
         Configuration.INPUT_FILE_NAME += "NoNeg"; // set up artifically to change the file path of created logs
         abducer.setExplanationConfigurator(noNeg);

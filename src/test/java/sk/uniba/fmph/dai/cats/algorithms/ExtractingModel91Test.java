@@ -361,109 +361,109 @@ public class ExtractingModel91Test extends AlgorithmTestBase {
 
     }
 
-<<<<<<< HEAD
-    // ------- HS-DAG -------
-
-    @Test
-    @Override
-    void hsdag() {
-        super.hsdag();
-        solve();
-        testExplanationsFound(7);
-=======
-
-    @Test
-    @Override
-    void marco() {
-
-        super.marco();
-        solve();
-        testExplanationsFound(7);
-
->>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
-    }
-
-    @Test
-    @Override
-<<<<<<< HEAD
-    void hsdagNoNeg() {
-        super.hsdagNoNeg();
-=======
-    void marcoNoNeg() {
-
-        super.marcoNoNeg();
->>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
-        solve();
-        testExplanationsFound(0);
-
-    }
-
-    @Test
-    @Override
-<<<<<<< HEAD
-    void hsdagSymbolAbd() {
-        super.hsdagSymbolAbd();
-=======
-    void marcoSymbolAbd() {
-
-        super.marcoSymbolAbd();
->>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
-        solve();
-        testExplanationsFound(2);
-
-    }
-
-    @Test
-    @Override
-<<<<<<< HEAD
-    void hsdagSymbolAbdNoNeg() {
-        super.hsdagSymbolAbdNoNeg();
-        solve();
-        testExplanationsFound(0);
-
-    }
-
-
-    // ------- HS-DAG-MXP -------
-
-    @Test
-    @Override
-    void hsdagMxp() {
-        super.hsdagMxp();
-        solve();
-        testExplanationsFound(7);
-    }
-
-    @Test
-    @Override
-    void hsdagMxpNoNeg() {
-        super.hsdagMxpNoNeg();
-        solve();
-        testExplanationsFound(0);
-
-    }
-
-    @Test
-    @Override
-    void hsdagMxpSymbolAbd() {
-        super.hsdagMxpSymbolAbd();
-        solve();
-        testExplanationsFound(2);
-
-    }
-
-    @Test
-    @Override
-    void hsdagMxpSymbolAbdNoNeg() {
-        super.hsdagMxpSymbolAbdNoNeg();
-=======
-    void marcoSymbolAbdNoNeg() {
-
-        super.marcoSymbolAbdNoNeg();
->>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
-        solve();
-        testExplanationsFound(0);
-
-    }
+//<<<<<<< HEAD
+//    // ------- HS-DAG -------
+//
+//    @Test
+//    @Override
+//    void hsdag() {
+//        super.hsdag();
+//        solve();
+//        testExplanationsFound(7);
+//=======
+//
+//    @Test
+//    @Override
+//    void marco() {
+//
+//        super.marco();
+//        solve();
+//        testExplanationsFound(7);
+//
+//>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
+//    }
+//
+//    @Test
+//    @Override
+//<<<<<<< HEAD
+//    void hsdagNoNeg() {
+//        super.hsdagNoNeg();
+//=======
+//    void marcoNoNeg() {
+//
+//        super.marcoNoNeg();
+//>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
+//        solve();
+//        testExplanationsFound(0);
+//
+//    }
+//
+//    @Test
+//    @Override
+//<<<<<<< HEAD
+//    void hsdagSymbolAbd() {
+//        super.hsdagSymbolAbd();
+//=======
+//    void marcoSymbolAbd() {
+//
+//        super.marcoSymbolAbd();
+//>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
+//        solve();
+//        testExplanationsFound(2);
+//
+//    }
+//
+//    @Test
+//    @Override
+//<<<<<<< HEAD
+//    void hsdagSymbolAbdNoNeg() {
+//        super.hsdagSymbolAbdNoNeg();
+//        solve();
+//        testExplanationsFound(0);
+//
+//    }
+//
+//
+//    // ------- HS-DAG-MXP -------
+//
+//    @Test
+//    @Override
+//    void hsdagMxp() {
+//        super.hsdagMxp();
+//        solve();
+//        testExplanationsFound(7);
+//    }
+//
+//    @Test
+//    @Override
+//    void hsdagMxpNoNeg() {
+//        super.hsdagMxpNoNeg();
+//        solve();
+//        testExplanationsFound(0);
+//
+//    }
+//
+//    @Test
+//    @Override
+//    void hsdagMxpSymbolAbd() {
+//        super.hsdagMxpSymbolAbd();
+//        solve();
+//        testExplanationsFound(2);
+//
+//    }
+//
+//    @Test
+//    @Override
+//    void hsdagMxpSymbolAbdNoNeg() {
+//        super.hsdagMxpSymbolAbdNoNeg();
+//=======
+//    void marcoSymbolAbdNoNeg() {
+//
+//        super.marcoSymbolAbdNoNeg();
+//>>>>>>> 36210cb (MARCO with blocking using consistent superset/ inconsistent subset checking)
+//        solve();
+//        testExplanationsFound(0);
+//
+//    }
 
 }

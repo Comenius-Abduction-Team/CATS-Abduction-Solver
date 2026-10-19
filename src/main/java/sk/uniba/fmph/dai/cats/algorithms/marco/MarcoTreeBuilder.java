@@ -63,7 +63,6 @@ public class MarcoTreeBuilder implements ITreeBuilder {
 
     @Override
     public TreeNode createRoot(){
-        System.out.print("\ncalling Marco createRoot()");
 
         TreeNode root = new TreeNode();
         root.path = new ArrayList<>();
@@ -74,7 +73,6 @@ public class MarcoTreeBuilder implements ITreeBuilder {
 
     @Override
     public TreeNode createChildNode(TreeNode parent, Explanation label){
-        System.out.print("\ncalling Marco createChildNode()");
         TreeNode node = new TreeNode();
 
         node.path = new ArrayList<>(label.getAxioms());
@@ -100,68 +98,97 @@ public class MarcoTreeBuilder implements ITreeBuilder {
         return queue.poll();
     }
 
+//    @Override
+//    public boolean startIteratingNodeChildren(TreeNode node){
+//        /*
+//        parentNode = node;
+//
+//        iteratedChildren = new ArrayList<>();
+//
+//        int startIndex = 0;
+//
+//        if(node.path != null && !node.path.isEmpty()){
+//
+//            OWLAxiom last = null;
+//
+//            for(OWLAxiom ax : node.path)
+//                last = ax;
+//
+//            startIndex = orderedAbducibles.indexOf(last) + 1;
+//        }
+//
+//        for(int i = startIndex; i < orderedAbducibles.size(); i++){
+//            iteratedChildren.add(orderedAbducibles.get(i));
+//        }
+//
+//        return true;*/
+//        parentNode = node;
+//        iteratedChildren = new ArrayList<>();
+//
+//        int lastIndex = 0;
+//
+//        if (node.path != null && !node.path.isEmpty()) {
+//            for (OWLAxiom ax : node.path) {
+//                int idx = numberedAbducibles.getIndex(ax);
+//                if (idx > lastIndex) {
+//                    lastIndex = idx;
+//                }
+//            }
+//        }
+//
+//        // generates children, but prunes them before adding
+//        for (int i = lastIndex + 1; i <= numberedAbducibles.size(); i++) {
+//
+//
+//            OWLAxiom ax = numberedAbducibles.getAxiomByIndex(i);
+//            if (ax == null) continue;
+//
+//            // builds the potential explanation for this child
+//            Set<OWLAxiom> newSet = new HashSet<>(node.path);
+//            newSet.add(ax);
+//            BitSet mask = nodeProcessor.toMask(newSet);
+//
+//
+//            // pruning
+//            if (nodeProcessor.map.isKnown(mask)) continue;
+//            if (nodeProcessor.map.hasInconsistentSubset(mask)) continue;
+//
+//
+//            // only adds children that survive pruning
+//            iteratedChildren.add(ax);
+//        }
+//
+//        return true;
+//
+//    }
+
     @Override
     public boolean startIteratingNodeChildren(TreeNode node){
-        /*
-        parentNode = node;
-
-        iteratedChildren = new ArrayList<>();
-
-        int startIndex = 0;
-
-        if(node.path != null && !node.path.isEmpty()){
-
-            OWLAxiom last = null;
-
-            for(OWLAxiom ax : node.path)
-                last = ax;
-
-            startIndex = orderedAbducibles.indexOf(last) + 1;
-        }
-
-        for(int i = startIndex; i < orderedAbducibles.size(); i++){
-            iteratedChildren.add(orderedAbducibles.get(i));
-        }
-
-        return true;*/
         parentNode = node;
         iteratedChildren = new ArrayList<>();
 
-        int lastIndex = 0;
-
-        if (node.path != null && !node.path.isEmpty()) {
-            for (OWLAxiom ax : node.path) {
-                int idx = numberedAbducibles.getIndex(ax);
-                if (idx > lastIndex) {
-                    lastIndex = idx;
-                }
-            }
+        BitSet p = nodeProcessor.toMask(new HashSet<>(node.path));
+        BitSet label = nodeProcessor.labelFor(p);
+        if (label == null) {
+            return true;                       // this node entails the observation: no children
         }
 
-        // generates children, but prunes them before adding
-        for (int i = lastIndex + 1; i <= numberedAbducibles.size(); i++) {
-
+        for (int i = 1; i <= numberedAbducibles.size(); i++) {
+            if (label.get(i - 1)) continue;    // only axioms outside the grown set
 
             OWLAxiom ax = numberedAbducibles.getAxiomByIndex(i);
             if (ax == null) continue;
 
-            // builds the potential explanation for this child
-            Set<OWLAxiom> newSet = new HashSet<>(node.path);
-            newSet.add(ax);
-            BitSet mask = nodeProcessor.toMask(newSet);
+            BitSet child = (BitSet) p.clone();
+            child.set(i - 1);
 
+            if (nodeProcessor.map.isKnown(child)) continue;
+            if (nodeProcessor.map.hasInconsistentSubset(child)) continue;
+            if (!nodeProcessor.visited.add(child)) continue;   // already generated via another parent
 
-            // pruning
-            if (nodeProcessor.map.isKnown(mask)) continue;
-            if (nodeProcessor.map.hasInconsistentSubset(mask)) continue;
-
-
-            // only adds children that survive pruning
             iteratedChildren.add(ax);
         }
-
         return true;
-
     }
 
     @Override

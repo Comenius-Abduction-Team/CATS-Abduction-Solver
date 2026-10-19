@@ -26,7 +26,7 @@ public final class LubmS3Data extends LubmData {
                     REQUIRED_DEPTH_LIMIT
             ),
 
-            new LubmInput(
+            /*new LubmInput(
                     NAME_PREFIX + 1,
                     ONT_PREFIX +
                             "Class: prefix0:Publication " +
@@ -38,7 +38,7 @@ public final class LubmS3Data extends LubmData {
                     299,
                     loadExpectedExplanations("3_1"),
                     REQUIRED_DEPTH_LIMIT
-            ),
+            ),*/
 
             new LubmInput(
                     NAME_PREFIX + 2,

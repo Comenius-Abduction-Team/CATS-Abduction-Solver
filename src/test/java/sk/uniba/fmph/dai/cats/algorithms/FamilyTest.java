@@ -452,16 +452,16 @@ public class FamilyTest extends AlgorithmTestBase {
     // ------- MARCO -------
 
 
-    /*@Test
+    @Test
     @Override
     void marco() {
 
         super.marco();
         solve();
-        testExplanationsFound(1);
+        testExplanationsFound(4);
 
-    }*/
-    //TIMEOUT- viac ako 10 min
+    }
+
 
     @Test
     @Override

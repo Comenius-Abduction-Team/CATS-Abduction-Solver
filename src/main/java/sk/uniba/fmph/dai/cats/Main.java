@@ -25,11 +25,12 @@ public class Main {
     private static final boolean API = false;
 
     // files often used for manual testing
-    private static final String FAMILY_MULTI = "in/multiple_obs/family.in";
+    //private static final String FAMILY_MULTI = "in/multiple_obs/family.in";
     //private static final String TOOTHACHE = "in/toothache.in";
-    private static final String TOOTHACHE = "in/toothache.in";
+    //private static final String TOOTHACHE = "in/toothache.in";
 
-    private static final String INPUT_FILE = "in/multiple_obs/tom3.in";
+    //private static final String INPUT_FILE = "in/eval/lubm-0_1_0_noNeg.in";
+    private static final String INPUT_FILE = "in/eval/lubm-0_5_9_noNeg.in";
 
     //private static final String INPUT_FILE = "in/toothache.in";
     //private static final String INPUT_FILE = "in/multiple_obs/family3.in";
