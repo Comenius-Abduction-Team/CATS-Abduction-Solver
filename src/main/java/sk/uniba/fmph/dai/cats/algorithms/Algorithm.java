@@ -120,9 +120,20 @@ public enum Algorithm {
     },
     MARCO{
         @Override
-        public boolean isMarco() {
-            return true;
-        }
+        public boolean isMarco() {return true;}
+    },
+
+    MARCO_REVERSE_LINEAR{
+            @Override
+            public boolean isMarcoReverseLinear() {
+                return true;}
+    },
+
+    MARCO_REVERSE_QXP{
+        @Override
+        public boolean isMarcoReverseQXP() {
+            return true;}
+
     };
 
     public boolean isRootOnly(){
@@ -137,6 +148,14 @@ public enum Algorithm {
     }
 
     public boolean isMarco() {
+        return false;
+    }
+
+    public boolean isMarcoReverseLinear() {
+        return false;
+    }
+
+    public boolean isMarcoReverseQXP() {
         return false;
     }
 

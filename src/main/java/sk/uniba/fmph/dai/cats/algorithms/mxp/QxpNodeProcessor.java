@@ -53,7 +53,8 @@ public class QxpNodeProcessor  implements INodeProcessor {
     }
 
     //                                              B                          D                     C
-    protected Explanation runQxp(Set<OWLAxiom> path, Collection<OWLAxiom> axioms, Set<OWLAxiom> literals, boolean extractModel) {
+    //protected
+    public Explanation runQxp(Set<OWLAxiom> path, Collection<OWLAxiom> axioms, Set<OWLAxiom> literals, boolean extractModel) {
 
         EventPublisher.publishGenericEvent(solver, EventType.QXP_CALL);
 

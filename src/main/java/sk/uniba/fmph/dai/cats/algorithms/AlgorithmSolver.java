@@ -530,10 +530,7 @@ package sk.uniba.fmph.dai.cats.algorithms;
 import org.semanticweb.owlapi.model.OWLAxiom;
 import sk.uniba.fmph.dai.cats.algorithms.hsdag.HsdagBuilder;
 import sk.uniba.fmph.dai.cats.algorithms.hst.HstTreeBuilder;
-import sk.uniba.fmph.dai.cats.algorithms.marco.MarcoNodeProcessor;
-import sk.uniba.fmph.dai.cats.algorithms.marco.MarcoNodeProcessorReverseOrder;
-import sk.uniba.fmph.dai.cats.algorithms.marco.MarcoTreeBuilder;
-import sk.uniba.fmph.dai.cats.algorithms.marco.MarcoTreeBuilderReverseOrder;
+import sk.uniba.fmph.dai.cats.algorithms.marco.*;
 import sk.uniba.fmph.dai.cats.algorithms.mhs.MhsTreeBuilder;
 import sk.uniba.fmph.dai.cats.algorithms.mxp.MxpNodeProcessor;
 import sk.uniba.fmph.dai.cats.algorithms.mxp.QxpNodeProcessor;
@@ -664,7 +661,12 @@ public class AlgorithmSolver {
 
         else if (algorithm.isMarco()) {
             nodeProcessor = new MarcoNodeProcessor(this);
-            //nodeProcessor = new MarcoNodeProcessorReverseOrder(this);
+        }
+        else if (algorithm.isMarcoReverseLinear()) {
+            nodeProcessor = new MarcoNodeProcessorReverseOrder(this, ShrinkStrategyType.LINEAR);
+        }
+        else if (algorithm.isMarcoReverseQXP()) {
+            nodeProcessor = new MarcoNodeProcessorReverseOrder(this, ShrinkStrategyType.QXP);
         }
         else
             nodeProcessor = new ClassicNodeProcessor(this);
@@ -680,8 +682,12 @@ public class AlgorithmSolver {
             treeBuilder = new RootOnlyTreeBuilder(this);
         else if (algorithm.isMarco()) {
             treeBuilder = new MarcoTreeBuilder(this, (MarcoNodeProcessor) nodeProcessor);
-            //treeBuilder = new MarcoTreeBuilderReverseOrder(this, (MarcoNodeProcessor) nodeProcessor);
-            //treeBuilder = new MarcoTreeBuilderReverseOrder(this, (MarcoNodeProcessorReverseOrder) nodeProcessor);
+        }
+        else if (algorithm.isMarcoReverseLinear()) {
+            treeBuilder = new MarcoTreeBuilderReverseOrder(this, (MarcoNodeProcessorReverseOrder) nodeProcessor);
+        }
+        else if (algorithm.isMarcoReverseQXP()) {
+            treeBuilder = new MarcoTreeBuilderReverseOrder(this, (MarcoNodeProcessorReverseOrder) nodeProcessor);
         }
         else
             treeBuilder = new MhsTreeBuilder(this);

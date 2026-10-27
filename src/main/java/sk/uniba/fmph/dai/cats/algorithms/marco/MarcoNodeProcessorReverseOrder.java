@@ -339,6 +339,7 @@ import org.semanticweb.owlapi.model.OWLAxiom;
 import sk.uniba.fmph.dai.cats.algorithms.AlgorithmSolver;
 import sk.uniba.fmph.dai.cats.algorithms.INodeProcessor;
 import sk.uniba.fmph.dai.cats.algorithms.hst.MapArrayNumberedAxioms;
+import sk.uniba.fmph.dai.cats.algorithms.mxp.QxpNodeProcessor;
 import sk.uniba.fmph.dai.cats.data.Explanation;
 import sk.uniba.fmph.dai.cats.data_processing.ExplanationManager;
 
@@ -350,75 +351,69 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Reverse (top-down) MARCO.
- *
- * Terminology (same as in the original code):
- *   "entails"      = the set of abducibles entails the observation
- *                    (checkOntologyConsistencyWithPath(...) returns false)
- *   "non-entailing" = the set does NOT entail the observation (returns true)
- *
- * Entailment is monotone: every superset of an entailing set entails as well.
- *
- * Tree encoding:
- *   node.path  = the axioms REMOVED from the full abducible set (root: nothing removed)
- *   candidate  = ALL abducibles \ node.path
- *
- * So the root is the biggest set (all abducibles) and every level down removes one more
- * axiom. The tree builder is breadth-first, so candidates are visited from the biggest
- * to the smallest.
- *
- * For a candidate C:
- *   - C does not entail   -> no subset of C can be an explanation, dead end
- *                            (C is grown to a maximal non-entailing set to prune more).
- *   - C entails           -> C is SHRUNK to a minimal explanation E (this is reported).
- *                            Every other minimal explanation inside C is not a superset of E,
- *                            so it misses at least one axiom e of E, i.e. it lies in C \ {e}.
- *                            The children of the node are therefore C \ {e} for e in E.
- */
+
+//Reverse (top-down) MARCO.
+//entails     = the set of abducibles entails the observation (checkOntologyConsistencyWithPath(...) returns false) = not consistent
+//non-entailing = the set does NOT entail the observation (returns true) = consistent
+// node.path  = the axioms REMOVED from the full abducible set (root: nothing removed)
+//candidate  = all abducibles \ node.path
+
+ //For a candidate C:
+ //C does not entail   -> no subset of C can be an explanation, dead end (C is grown to a maximal non-entailing set to prune more).
+ //C entails -> C is SHRUNK to a minimal explanation E (this is reported).
+ //Every other minimal explanation inside C is not a superset of E,so it misses at least one axiom e of E, i.e. it lies in C \ {e}.
+ //The children of the node are therefore C \ {e} for e in E.
+
 public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
 
     final AlgorithmSolver solver;
     private final ExplanationManager explanationManager;
     private MapArrayNumberedAxioms numbered;
+    private final ShrinkStrategy shrinkStrategy;
 
-    /** minimal explanations found so far (as masks) */
+    //minimal explanations found so far (as masks)
     private final List<BitSet> explanations = new ArrayList<>();
-    /** known (maximal) sets that do not entail the observation */
+    // known (maximal) sets that do not entail the observation
     private final List<BitSet> nonEntailing = new ArrayList<>();
-    /** tree nodes (removed-sets) already generated */
+    //tree nodes (removed-sets) already generated
     final Set<BitSet> visited = new HashSet<>();
-    /** removed-set -> minimal explanation inside its candidate, or null for a dead end */
+    //removed-set -> minimal explanation inside its candidate, or null for a dead end */
     private final Map<BitSet, BitSet> analysed = new HashMap<>();
 
-    /** set by findExplanations, read by shouldCloseNode */
     private boolean deadEnd = false;
 
-    public MarcoNodeProcessorReverseOrder(AlgorithmSolver solver) {
+    public MarcoNodeProcessorReverseOrder(AlgorithmSolver solver, ShrinkStrategyType strategyType) {
         this.solver = solver;
         this.explanationManager = solver.explanationManager;
+        if (strategyType == ShrinkStrategyType.QXP) {
+            QxpNodeProcessor qxpProcessor = new QxpNodeProcessor(solver);
+            this.shrinkStrategy = new QxpShrinkStrategy(qxpProcessor, this.solver.consistencyChecker);
+        } else if (strategyType == ShrinkStrategyType.LINEAR) {
+            this.shrinkStrategy = new LinearShrinkStrategy();
+        }
+        else {
+            throw new IllegalArgumentException("Unknown strategy");
+        }
+
     }
+
 
     @Override
     public boolean canCreateRoot(boolean extractModel) {
         return solver.consistencyChecker.checkOntologyConsistency(extractModel);
     }
 
-    /**
-     * The label holds the removed axioms. Prune if the remaining candidate lies inside
-     * a known non-entailing set, because then it cannot contain any explanation.
-     */
+    //The label holds the removed axioms. Prune if the remaining candidate lies inside
+    //a known non-entailing set, because then it cannot contain any explanation.
     @Override
     public boolean shouldPruneBranch(Explanation explanation) {
         BitSet removed = toMask(new HashSet<>(explanation.getAxioms()));
         return isInsideNonEntailing(complement(removed));
     }
 
-    /**
-     * Analyses the candidate (all abducibles minus the label's axioms).
-     * Returns the number of NEW minimal explanations found. If the candidate does not
-     * entail the observation, the node is marked as a dead end (see shouldCloseNode).
-     */
+
+     //Returns the number of NEW minimal explanations found. If the candidate does not
+     //entail the observation, the node is marked as a dead end (see shouldCloseNode).
     @Override
     public int findExplanations(Explanation explanation, boolean extractModel) {
         BitSet removed = toMask(new HashSet<>(explanation.getAxioms()));
@@ -430,7 +425,7 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
         return explanations.size() - before;
     }
 
-    /** Close (do not expand) only nodes whose candidate does not entail the observation. */
+    //Close (do not expand) only nodes whose candidate does not entail the observation
     @Override
     public boolean shouldCloseNode(int explanationsFound) {
         return deadEnd;
@@ -458,15 +453,10 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
         deadEnd = false;
     }
 
-    // ------------------------------------------------------------------
-    // core analysis
-    // ------------------------------------------------------------------
 
-    /**
-     * Returns a minimal explanation contained in the candidate (all \ removed),
-     * or null if the candidate does not entail the observation.
-     * The result is cached so the tree builder can reuse it without new reasoner calls.
-     */
+    //Returns a minimal explanation contained in the candidate (all \ removed),
+    //or null if the candidate does not entail the observation.
+    //The result is cached so the tree builder can reuse it without new reasoner calls.
     BitSet analyse(BitSet removed) {
         if (analysed.containsKey(removed)) {
             return analysed.get(removed);
@@ -476,7 +466,7 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
         return result;
     }
 
-    /** Used by the tree builder: returns the analysis and drops it from the cache. */
+    //Used by the tree builder: returns the analysis and drops it from the cache. */
     BitSet consumeAnalysis(BitSet removed) {
         if (analysed.containsKey(removed)) {
             return analysed.remove(removed);
@@ -511,11 +501,13 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
         if (doesNotEntail(set)) {
             // dead end; grow to a maximal non-entailing set so that more nodes get pruned
             addNonEntailingRegion(toMask(grow(set)));
+            //addNonEntailingRegion((BitSet) candidate.clone());
             return null;
         }
 
         // 4) the candidate entails the observation -> shrink to a minimal explanation
-        Set<OWLAxiom> shrunk = shrink(set);
+        //Set<OWLAxiom> shrunk = shrink(set);
+        Set<OWLAxiom> shrunk = shrinkStrategy.shrink(set,numbered, this::doesNotEntail);
         BitSet mask = toMask(shrunk);
 
         explanations.add(mask);
@@ -525,25 +517,7 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
         return mask;
     }
 
-    // ------------------------------------------------------------------
-    // grow / shrink
-    // ------------------------------------------------------------------
-
-    /** Deletion-based shrink: removes every axiom that is not needed to entail the observation. */
-    private Set<OWLAxiom> shrink(Set<OWLAxiom> start) {
-        Set<OWLAxiom> shrunk = new HashSet<>(start);
-        for (int i = 1; i <= numbered.size(); i++) {
-            OWLAxiom ax = numbered.getAxiomByIndex(i);
-            if (ax == null || !shrunk.contains(ax)) continue;
-            shrunk.remove(ax);
-            if (doesNotEntail(shrunk)) {
-                shrunk.add(ax);          // ax is necessary, put it back
-            }
-        }
-        return shrunk;
-    }
-
-    /** Adds axioms while the set still does not entail the observation. */
+    //Adds axioms while the set still does not entail the observation.
     private Set<OWLAxiom> grow(Set<OWLAxiom> start) {
         Set<OWLAxiom> grown = new HashSet<>(start);
         for (int i = 1; i <= numbered.size(); i++) {
@@ -555,9 +529,7 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
         return grown;
     }
 
-    // ------------------------------------------------------------------
-    // helpers
-    // ------------------------------------------------------------------
+
 
     BitSet toMask(Set<OWLAxiom> set) {
         BitSet mask = new BitSet();
@@ -568,7 +540,7 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
         return mask;
     }
 
-    /** all abducibles minus the given mask */
+    //all abducibles minus the given mask
     BitSet complement(BitSet mask) {
         BitSet c = new BitSet();
         c.set(0, numbered.size());
@@ -609,7 +581,7 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
         return t.isEmpty();
     }
 
-    /** true = the set does NOT entail the observation. Leaves solver.path as it was. */
+    //true = the set does NOT entail the observation. Leaves solver.path as it was
     private boolean doesNotEntail(Set<OWLAxiom> candidate) {
         Set<OWLAxiom> previousPath = new HashSet<>(solver.path);
         try {
@@ -624,306 +596,3 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
 }
 
 
-//package sk.uniba.fmph.dai.cats.algorithms.marco;
-//
-//import org.semanticweb.owlapi.model.OWLAxiom;
-//import sk.uniba.fmph.dai.cats.algorithms.AlgorithmSolver;
-//import sk.uniba.fmph.dai.cats.algorithms.INodeProcessor;
-//import sk.uniba.fmph.dai.cats.algorithms.hst.MapArrayNumberedAxioms;
-//import sk.uniba.fmph.dai.cats.data.Explanation;
-//import sk.uniba.fmph.dai.cats.data_processing.ExplanationManager;
-//
-//import java.util.ArrayList;
-//import java.util.BitSet;
-//import java.util.HashMap;
-//import java.util.HashSet;
-//import java.util.List;
-//import java.util.Map;
-//import java.util.Set;
-//
-///**
-// * Reverse (top-down) MARCO.
-// *
-// * Terminology (same as in the original code):
-// *   "entails"       = the set of abducibles entails the observation
-// *                     (checkOntologyConsistencyWithPath(...) returns false)
-// *   "non-entailing" = the set does NOT entail the observation (returns true)
-// *
-// * Entailment is monotone: every superset of an entailing set entails as well.
-// *
-// * Tree encoding:
-// *   node.path  = the axioms REMOVED from the full abducible set (root: nothing removed)
-// *   candidate  = ALL abducibles \ node.path
-// *
-// * For a candidate C:
-// *   - C does not entail   -> no subset of C can be an explanation, dead end.
-// *                            C itself is remembered as a non-entailing region.
-// *   - C entails           -> C is SHRUNK to a minimal explanation E (this is reported).
-// *                            Every other minimal explanation inside C is not a superset of E,
-// *                            so it misses at least one axiom e of E, i.e. it lies in C \ {e}.
-// *                            The children of the node are therefore C \ {e} for e in E.
-// */
-//public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
-//
-//    final AlgorithmSolver solver;
-//    private final ExplanationManager explanationManager;
-//    private MapArrayNumberedAxioms numbered;
-//
-//    /** minimal explanations found so far (as masks) */
-//    private final List<BitSet> explanations = new ArrayList<>();
-//    /** known sets that do not entail the observation (kept as an antichain of maximal ones) */
-//    private final List<BitSet> nonEntailing = new ArrayList<>();
-//    /** tree nodes (removed-sets) already generated */
-//    final Set<BitSet> visited = new HashSet<>();
-//    /** removed-set -> minimal explanation inside its candidate, or null for a dead end */
-//    private final Map<BitSet, BitSet> analysed = new HashMap<>();
-//
-//    /** set by findExplanations, read by shouldCloseNode */
-//    private boolean deadEnd = false;
-//
-//    public MarcoNodeProcessorReverseOrder(AlgorithmSolver solver) {
-//        this.solver = solver;
-//        this.explanationManager = solver.explanationManager;
-//    }
-//
-//    @Override
-//    public boolean canCreateRoot(boolean extractModel) {
-//        return solver.consistencyChecker.checkOntologyConsistency(extractModel);
-//    }
-//
-//    /**
-//     * The label holds the removed axioms. Prune if the remaining candidate lies inside
-//     * a known non-entailing set, because then it cannot contain any explanation.
-//     */
-//    @Override
-//    public boolean shouldPruneBranch(Explanation explanation) {
-//        BitSet removed = toMask(new HashSet<>(explanation.getAxioms()));
-//        return isInsideNonEntailing(complement(removed));
-//    }
-//
-//    /**
-//     * Analyses the candidate (all abducibles minus the label's axioms).
-//     * Returns the number of NEW minimal explanations found. If the candidate does not
-//     * entail the observation, the node is marked as a dead end (see shouldCloseNode).
-//     */
-//    @Override
-//    public int findExplanations(Explanation explanation, boolean extractModel) {
-//        BitSet removed = toMask(new HashSet<>(explanation.getAxioms()));
-//
-//        int before = explanations.size();
-//        BitSet minimal = analyse(removed);
-//
-//        deadEnd = (minimal == null);
-//        return explanations.size() - before;
-//    }
-//
-//    /** Close (do not expand) only nodes whose candidate does not entail the observation. */
-//    @Override
-//    public boolean shouldCloseNode(int explanationsFound) {
-//        return deadEnd;
-//    }
-//
-//    @Override
-//    public void postProcessExplanations() {
-//        explanationManager.prepareExplanationsToProcess();
-//        explanationManager.filterToConsistentExplanations();
-//        explanationManager.filterToMinimalRelevantExplanations();
-//    }
-//
-//    @Override
-//    public void storeAbduciblesIfNeeded(sk.uniba.fmph.dai.cats.algorithms.IAbducibleAxioms abducibles) {
-//        numbered = (MapArrayNumberedAxioms) abducibles;
-//
-//        int i = 1;
-//        for (OWLAxiom ax : numbered.getAxioms()) {
-//            numbered.assignIndex(ax, i++);
-//        }
-//        explanations.clear();
-//        nonEntailing.clear();
-//        visited.clear();
-//        analysed.clear();
-//        deadEnd = false;
-//    }
-//
-//    // ------------------------------------------------------------------
-//    // core analysis
-//    // ------------------------------------------------------------------
-//
-//    /**
-//     * Returns a minimal explanation contained in the candidate (all \ removed),
-//     * or null if the candidate does not entail the observation.
-//     * The result is cached so the tree builder can reuse it without new reasoner calls.
-//     */
-//    BitSet analyse(BitSet removed) {
-//        if (analysed.containsKey(removed)) {
-//            return analysed.get(removed);
-//        }
-//        BitSet result = computeMinimalExplanation(complement(removed));
-//        analysed.put((BitSet) removed.clone(), result);
-//        return result;
-//    }
-//
-//    /** Used by the tree builder: returns the analysis and drops it from the cache. */
-//    BitSet consumeAnalysis(BitSet removed) {
-//        if (analysed.containsKey(removed)) {
-//            return analysed.remove(removed);
-//        }
-//        return computeMinimalExplanation(complement(removed));
-//    }
-//
-//    private BitSet computeMinimalExplanation(BitSet candidate) {
-//
-//        // 1) a known explanation inside the candidate -> entails, no reasoner call needed.
-//        //    Prefer the smallest one (it gives the fewest children).
-//        BitSet best = null;
-//        for (BitSet e : explanations) {
-//            if (isSubset(e, candidate)) {
-//                if (best == null || e.cardinality() < best.cardinality()) {
-//                    best = e;
-//                }
-//            }
-//        }
-//        if (best != null) {
-//            return best;
-//        }
-//
-//        // 2) the candidate lies in a known non-entailing region -> no explanation inside
-//        if (isInsideNonEntailing(candidate)) {
-//            return null;
-//        }
-//
-//        // 3) ask the reasoner
-//        Set<OWLAxiom> set = toAxioms(candidate);
-//
-//        if (doesNotEntail(set)) {
-//            // dead end; remember the candidate itself so its subsets are pruned
-//            addNonEntailingRegion((BitSet) candidate.clone());
-//            return null;
-//        }
-//
-//        // 4) the candidate entails the observation -> shrink to a minimal explanation
-//        Set<OWLAxiom> shrunk = shrink(set);
-//        BitSet mask = toMask(shrunk);
-//
-//        explanations.add(mask);
-//        explanationManager.addPossibleExplanation(
-//                solver.createExplanationFromAxioms(shrunk)
-//        );
-//        return mask;
-//    }
-//
-//    // ------------------------------------------------------------------
-//    // shrink
-//    // ------------------------------------------------------------------
-//
-////    /** Deletion-based shrink: removes every axiom that is not needed to entail the observation. */
-////    private Set<OWLAxiom> shrink(Set<OWLAxiom> start) {
-////        Set<OWLAxiom> shrunk = new HashSet<>(start);
-////        for (int i = 1; i <= numbered.size(); i++) {
-////            OWLAxiom ax = numbered.getAxiomByIndex(i);
-////            if (ax == null || !shrunk.contains(ax)) continue;
-////            shrunk.remove(ax);
-////            if (doesNotEntail(shrunk)) {
-////                shrunk.add(ax);          // ax is necessary, put it back
-////            }
-////        }
-////        return shrunk;
-////    }
-//
-//    private Set<OWLAxiom> shrink(Set<OWLAxiom> start) {
-//        List<OWLAxiom> list = new ArrayList<>(start);
-//        return new HashSet<>(quickXplain(new HashSet<>(), false, list));
-//    }
-//
-//    /** minimal subset of c such that (background ∪ subset) entails the observation */
-//    private List<OWLAxiom> quickXplain(Set<OWLAxiom> background, boolean backgroundChanged,
-//                                       List<OWLAxiom> c) {
-//        if (backgroundChanged && !doesNotEntail(background)) {
-//            return new ArrayList<>();            // background alone already entails
-//        }
-//        if (c.size() == 1) {
-//            return new ArrayList<>(c);
-//        }
-//        int mid = c.size() / 2;
-//        List<OWLAxiom> c1 = c.subList(0, mid);
-//        List<OWLAxiom> c2 = c.subList(mid, c.size());
-//
-//        Set<OWLAxiom> bg1 = new HashSet<>(background);
-//        bg1.addAll(c1);
-//        List<OWLAxiom> d2 = quickXplain(bg1, !c1.isEmpty(), c2);
-//
-//        Set<OWLAxiom> bg2 = new HashSet<>(background);
-//        bg2.addAll(d2);
-//        List<OWLAxiom> d1 = quickXplain(bg2, !d2.isEmpty(), c1);
-//
-//        d1.addAll(d2);
-//        return d1;
-//    }
-//
-//    // ------------------------------------------------------------------
-//    // helpers
-//    // ------------------------------------------------------------------
-//
-//    BitSet toMask(Set<OWLAxiom> set) {
-//        BitSet mask = new BitSet();
-//        for (OWLAxiom ax : set) {
-//            int index = numbered.getIndex(ax); // 1-based
-//            mask.set(index - 1);
-//        }
-//        return mask;
-//    }
-//
-//    /** all abducibles minus the given mask */
-//    BitSet complement(BitSet mask) {
-//        BitSet c = new BitSet();
-//        c.set(0, numbered.size());
-//        c.andNot(mask);
-//        return c;
-//    }
-//
-//    boolean isInsideNonEntailing(BitSet candidate) {
-//        for (BitSet m : nonEntailing) {
-//            if (isSubset(candidate, m)) {
-//                return true;
-//            }
-//        }
-//        return false;
-//    }
-//
-//    private void addNonEntailingRegion(BitSet newRegion) {
-//        for (BitSet existing : nonEntailing) {
-//            if (isSubset(newRegion, existing)) {
-//                return;
-//            }
-//        }
-//        nonEntailing.removeIf(existing -> isSubset(existing, newRegion));
-//        nonEntailing.add(newRegion);
-//    }
-//
-//    private Set<OWLAxiom> toAxioms(BitSet mask) {
-//        Set<OWLAxiom> s = new HashSet<>();
-//        for (int i = mask.nextSetBit(0); i >= 0; i = mask.nextSetBit(i + 1)) {
-//            s.add(numbered.getAxiomByIndex(i + 1));
-//        }
-//        return s;
-//    }
-//
-//    private static boolean isSubset(BitSet a, BitSet b) {
-//        BitSet t = (BitSet) a.clone();
-//        t.andNot(b);
-//        return t.isEmpty();
-//    }
-//
-//    /** true = the set does NOT entail the observation. Leaves solver.path as it was. */
-//    private boolean doesNotEntail(Set<OWLAxiom> candidate) {
-//        Set<OWLAxiom> previousPath = new HashSet<>(solver.path);
-//        try {
-//            solver.path.clear();
-//            solver.path.addAll(candidate);
-//            return solver.consistencyChecker.checkOntologyConsistencyWithPath(false, true);
-//        } finally {
-//            solver.path.clear();
-//            solver.path.addAll(previousPath);
-//        }
-//    }
-//}
