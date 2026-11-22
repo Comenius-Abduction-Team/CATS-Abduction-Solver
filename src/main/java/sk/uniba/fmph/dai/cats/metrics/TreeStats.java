@@ -93,6 +93,7 @@ public class TreeStats {
                 "filtered explanations",
                 "final explanations",
                 "average memory",
+                "memory peak",
                 "start time",
                 "finish time",
                 "duration",
@@ -101,7 +102,8 @@ public class TreeStats {
                 "message",
                 "error",
                 "error message",
-                //"explanations",
+                //"explanations"
+        ,
                 "MARCO processed sets",
                 "MARCO consistent sets",
                 "MARCO inconsistent sets",

@@ -1,5 +1,6 @@
 package sk.uniba.fmph.dai.cats.model;
 
+import org.apache.log4j.Logger;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
 import org.semanticweb.owlapi.reasoner.knowledgeexploration.OWLKnowledgeExplorerReasoner;
@@ -10,7 +11,15 @@ import sk.uniba.fmph.dai.cats.data.InputAbducibles;
 import sk.uniba.fmph.dai.cats.reasoner.AxiomManager;
 import sk.uniba.fmph.dai.cats.reasoner.Loader;
 
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.*;
+import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toSet;
@@ -72,10 +81,48 @@ public class ModelExtractor {
 
         OWLObjectOneOf individualNominal = ontologyManager.getOWLDataFactory().getOWLObjectOneOf(individual);
 
+
+        Runtime runtime = Runtime.getRuntime();
+        long usedMemoryBefore = (runtime.totalMemory() - runtime.freeMemory());
+
+
         OWLKnowledgeExplorerReasoner.RootNode rootNode = loader.getReasoner().getRoot(individualNominal);
         Set<OWLClassExpression> foundTypes = loader.getReasoner().getObjectLabel(rootNode,false)
                 .entities()
                 .collect(toSet());
+
+
+        long usedMemoryAfter = (runtime.totalMemory() - runtime.freeMemory());
+
+        long memoryIncreased = (usedMemoryAfter-usedMemoryBefore) / (1024*1024);
+
+        Path file = Paths.get("calls_memories.txt");
+
+        long oldValue = 0;
+
+        try {
+            if (Files.exists(file)) {
+                String content = Files.readString(file).trim();
+
+                if (!content.isEmpty()) {
+                    oldValue = Long.parseLong(content);
+                }
+            }
+
+            long newValue = oldValue + Math.toIntExact(memoryIncreased);
+
+            Files.writeString(
+                    file,
+                    String.valueOf(newValue),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING
+            );
+
+        } catch (IOException | NumberFormatException ex) {
+            ex.printStackTrace();
+        }
+
+
 
         notTypes.removeAll(foundTypes);
 
@@ -97,6 +144,12 @@ public class ModelExtractor {
 
         Set<OWLObjectPropertyAssertionAxiom> foundProperties = new HashSet<>();
         Map<OWLObject, OWLNamedIndividual> nodeToIndividual = new HashMap<>();
+
+
+
+        Runtime runtime = Runtime.getRuntime();
+        long usedMemoryBefore = (runtime.totalMemory() - runtime.freeMemory());
+
 
         for (OWLNamedIndividual n : individuals) {
             OWLObjectOneOf i = ontologyManager.getOWLDataFactory().getOWLObjectOneOf(n);
@@ -123,6 +176,35 @@ public class ModelExtractor {
 
                 }
             }
+        }
+
+        long usedMemoryAfter = (runtime.totalMemory() - runtime.freeMemory());
+        long memoryIncreased = (usedMemoryAfter-usedMemoryBefore) / (1024*1024);
+
+        Path file = Paths.get("calls_memories.txt");
+
+        long oldValue = 0;
+
+        try {
+            if (Files.exists(file)) {
+                String content = Files.readString(file).trim();
+
+                if (!content.isEmpty()) {
+                    oldValue = Long.parseLong(content);
+                }
+            }
+
+            long newValue = oldValue + Math.toIntExact(memoryIncreased);
+
+            Files.writeString(
+                    file,
+                    String.valueOf(newValue),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING
+            );
+
+        } catch (IOException | NumberFormatException ex) {
+            ex.printStackTrace();
         }
 
         notProperties.removeAll(foundProperties);

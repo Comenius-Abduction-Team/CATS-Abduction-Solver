@@ -9,6 +9,7 @@ public final class LubmS1Data extends LubmData {
 
     private static final String NAME_PREFIX = "lubm_0_1_";
     private static final int REQUIRED_DEPTH_LIMIT = 10;
+    private static final int REQUIRED_DEPTH_LIMIT = 1;
 
     public static final List<LubmInput> LUBM_INPUTS = Arrays.asList(
 

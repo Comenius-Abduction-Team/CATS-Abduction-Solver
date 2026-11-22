@@ -184,7 +184,7 @@ public class RctTreeBuilder implements ITreeBuilder {
                 deleteNodeDescendants(polledNode, difference);
                 polledNode.childrenToProcess.removeAll(difference);
 
-                // update ΘCs
+                // update Cs
                 traverseTreeToUpdateIgnoredChildren(polledNode, difference);
 
                 if (sortNodesByModelSize && wasQueued) {
@@ -235,7 +235,7 @@ public class RctTreeBuilder implements ITreeBuilder {
     }
 
     private void traverseTreeToUpdateIgnoredChildren(RctNode originalPolledNode, Set<OWLAxiom> difference){
-        // update ΘC(n') to ΘC(n')\(Cj\Ci)
+        // update C(n') to C(n')\(Cj\Ci)
         originalPolledNode.childrenToIgnore.removeAll(difference);
 
         Queue<RctNode> nodes = new ArrayDeque<>();
@@ -246,7 +246,7 @@ public class RctTreeBuilder implements ITreeBuilder {
             RctNode polledNode = nodes.poll();
             polledNode.usedLabels.removeAll(difference);
 
-            // for all children n'' of n' update ΘC(n'') to ΘC(n'')\(Cj\Ci)
+            // for all children n'' of n' update C(n'') to C(n'')\(Cj\Ci)
             for (RctNode child : polledNode.children) {
 
                 updateIgnoredChildren(child, difference);
@@ -263,7 +263,7 @@ public class RctTreeBuilder implements ITreeBuilder {
         if (!removedIgnored.isEmpty()){
 
             // create for all n'' and n''' all the edges that are not avoided anymore
-            // (due to the updates to their Θs), and process the new nodes in a breadth-first order
+            // (due to the updates to their s), and process the new nodes in a breadth-first order
             boolean added = node.childrenToProcess.addAll(removedIgnored);
             if (added)
                 StaticPrinter.debugPrint("[RCT] Added " + StringFactory.getRepresentation(removedIgnored) + " to "

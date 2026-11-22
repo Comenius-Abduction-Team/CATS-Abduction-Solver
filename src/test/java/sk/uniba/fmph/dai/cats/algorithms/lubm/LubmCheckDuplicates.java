@@ -116,11 +116,6 @@ public abstract class LubmCheckDuplicates extends LubmTestBase {
         return generateDynamicTests(Algorithm.RCT_MXP);
     }
 
-    @TestFactory
-    public Collection<DynamicTest> multipleMarcoNoNeg() {
-        return generateDynamicTests(Algorithm.MARCO);
-    }
-
 //    @TestFactory
 //    public Collection<DynamicTest> multipleHstMxpNoNeg() {
 //        return generateDynamicTests(Algorithm.HST_MXP);

@@ -11,12 +11,19 @@ import sk.uniba.fmph.dai.cats.reasoner.ReasonerManager;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
+
 
 public class RuleChecker {
 
     private final AlgorithmSolver solver;
     private final Loader loader;
     private final ReasonerManager reasonerManager;
+    private static final AtomicLong isMinimalCalls = new AtomicLong();
+
+    public static long getIsMinimalCalls() {
+        return isMinimalCalls.get();
+    }
 
     RuleChecker(AlgorithmSolver solver) {
         this.solver = solver;
@@ -38,7 +45,12 @@ public class RuleChecker {
             return false;
         }
 
+        //Pellet: 6358632757
+        //Jfact:  162259578
+
         for (Explanation minimalExplanation : explanationList) {
+            isMinimalCalls.incrementAndGet();
+
             if (new HashSet<>(explanation.getAxioms()).containsAll(minimalExplanation.getAxioms())) {
                 return false;
             }

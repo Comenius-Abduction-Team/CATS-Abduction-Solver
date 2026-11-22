@@ -6,6 +6,7 @@ import sk.uniba.fmph.dai.cats.events.*;
 public class StatEventSubscriber implements IEventSubscriber {
 
     private final AlgorithmSolver solver;
+    private int level = 0;
 
     public StatEventSubscriber(AlgorithmSolver solver) {
         this.solver = solver;
@@ -25,6 +26,9 @@ public class StatEventSubscriber implements IEventSubscriber {
                 break;
             case CHILDLESS_NODE:
                 solver.currentLevel.childlessNodes += 1;
+                break;
+            case NODE_CREATED:
+                solver.currentLevel.createdNodes += 1;
                 break;
             case NODE_CREATED:
                 solver.currentLevel.createdNodes += 1;
@@ -67,9 +71,16 @@ public class StatEventSubscriber implements IEventSubscriber {
                 break;
 
             case LEVEL_FINISHED:
+                level += 1;
+                if( level == 3) {
+                    solver.metrics.changeTimeout();
+                    //solver.metrics.writeMemory();
+                }
             case TREE_FINISHED:
                 solver.currentLevel.memory = solver.metrics.measureAverageMemory();
                 solver.currentLevel.finish = solver.metrics.getRunningTime();
+                solver.currentLevel.memoryPeak = solver.metrics.getPeakMemory();
+                solver.metrics.clearMemory();
                 break;
 
             case LEVEL_STARTED:
@@ -112,6 +123,15 @@ public class StatEventSubscriber implements IEventSubscriber {
                 break;
             case MARCO_GROW_CALL:
                 solver.currentLevel.marcoGrowCalls++;
+
+            case MERGING_NODE:
+                solver.currentLevel.mergedNodes += 1;
+                break;
+            case DELETED_PROCESSED_NODE:
+                solver.currentLevel.deletedProcessed += 1;
+                break;
+            case DELETED_UNPROCESSED_NODE:
+                solver.currentLevel.deletedUnprocessed += 1;
                 break;
         }
 
