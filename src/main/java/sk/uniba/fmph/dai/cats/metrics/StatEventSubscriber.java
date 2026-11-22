@@ -98,6 +98,21 @@ public class StatEventSubscriber implements IEventSubscriber {
             case DELETED_UNPROCESSED_NODE:
                 solver.currentLevel.deletedUnprocessed += 1;
                 break;
+            case MARCO_SET_PROCESSED:
+                solver.currentLevel.marcoProcessedSets++;
+                break;
+            case MARCO_SET_CONSISTENT:
+                solver.currentLevel.marcoConsistentSets++;
+                break;
+            case MARCO_SET_INCONSISTENT:
+                solver.currentLevel.marcoInconsistentSets++;
+                break;
+            case MARCO_SHRINK_CALL:
+                solver.currentLevel.marcoShrinkCalls++;
+                break;
+            case MARCO_GROW_CALL:
+                solver.currentLevel.marcoGrowCalls++;
+                break;
         }
 
     }

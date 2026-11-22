@@ -188,6 +188,31 @@ public class Level {
      * **/
     public int hstGlobalMin;
 
+    /**
+     * Number of processed sets in MARCO
+     * **/
+    public int marcoProcessedSets;
+
+    /**
+     * Number of found consistent sets in MARCO
+     * **/
+    public int marcoConsistentSets;
+
+    /**
+     * Number of found inconsistent sets in MARCO
+     * **/
+    public int marcoInconsistentSets;
+
+    /**
+     * Number of calls of shrink() function in MARCO
+     * **/
+    public int marcoShrinkCalls;
+
+    /**
+     * Number of calls of grow() function in MARCO
+     * **/
+    public int marcoGrowCalls;
+
     public Level(int depth){
         this.depth = depth;
     }
@@ -220,6 +245,12 @@ public class Level {
                 ", message=" + message +
                 ", error=" + error +
                 ", errorMessage=" + errorMessage +
+
+                ", marcoProcessedSets=" + marcoProcessedSets +
+                ", marcoConsistentSets=" + marcoConsistentSets +
+                ", marcoInconsistentSets=" + marcoInconsistentSets +
+                ", marcoShrinkCalls=" + marcoShrinkCalls +
+                ", marcoGrowCalls=" + marcoGrowCalls +
 
                 "}\n";
     }
@@ -255,7 +286,12 @@ public class Level {
                 lastExplanationTime,
                 message,
                 (error ? "error" : null),
-                errorMessage
+                errorMessage,
+                marcoProcessedSets,
+                marcoConsistentSets,
+                marcoInconsistentSets,
+                marcoShrinkCalls,
+                marcoGrowCalls
         );
     }
 }

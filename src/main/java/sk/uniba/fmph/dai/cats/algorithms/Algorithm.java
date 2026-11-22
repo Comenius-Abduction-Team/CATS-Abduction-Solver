@@ -121,18 +121,34 @@ public enum Algorithm {
     MARCO{
         @Override
         public boolean isMarco() {return true;}
+        @Override
+        public boolean matchesName(String name) {
+            return super.matchesName(name) || "MARCO".equals(name) || "marco".equals(name);
+        }
     },
 
     MARCO_REVERSE_LINEAR{
             @Override
             public boolean isMarcoReverseLinear() {
                 return true;}
+        @Override
+        public boolean matchesName(String name) {
+            return super.matchesName(name) || "MARCO_REVERSE_LINEAR".equals(name) || "MARCO-REVERSE-LINEAR".equals(name)
+                    || "MARCO_R_L".equals(name) || "MARCO-R-L".equals(name)|| "MARCO_REV_LIN".equals(name)
+                    || "MARCO-REV-LIN".equals(name);
+        }
     },
 
     MARCO_REVERSE_QXP{
         @Override
         public boolean isMarcoReverseQXP() {
             return true;}
+        @Override
+        public boolean matchesName(String name) {
+            return super.matchesName(name) || "MARCO_REVERSE_QXP".equals(name) || "MARCO-REVERSE-QXP".equals(name)
+                    || "MARCO_R_Q".equals(name) || "MARCO-R-Q".equals(name)|| "MARCO_REV_QXP".equals(name)
+                    || "MARCO-REV-QXP".equals(name);
+        }
 
     };
 

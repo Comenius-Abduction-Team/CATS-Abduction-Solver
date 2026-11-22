@@ -101,6 +101,12 @@ public class TreeStats {
                 "message",
                 "error",
                 "error message",
+                //"explanations",
+                "MARCO processed sets",
+                "MARCO consistent sets",
+                "MARCO inconsistent sets",
+                "MARCO shrink calls",
+                "MARCO grow calls",
                 "explanations"
         );
     }

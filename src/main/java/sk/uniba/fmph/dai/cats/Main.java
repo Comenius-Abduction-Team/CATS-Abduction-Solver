@@ -27,7 +27,7 @@ public class Main {
     // files often used for manual testing
     //private static final String FAMILY_MULTI = "in/multiple_obs/family.in";
     //private static final String TOOTHACHE = "in/toothache.in";
-    //private static final String TOOTHACHE = "in/toothache.in";
+    private static final String TOOTHACHE = "in/toothache.in";
 
     //private static final String INPUT_FILE = "in/eval/lubm-0_1_0_noNeg.in";
     //private static final String INPUT_FILE = "in/eval/lubm-0_1_9_noNeg.in";
@@ -35,13 +35,13 @@ public class Main {
     //private static final String INPUT_FILE = "in/eval/lubm-0_2_9_noNeg.in";
     //private static final String INPUT_FILE = "in/eval/lubm-0_3_0_noNeg.in";
     //private static final String INPUT_FILE = "in/eval/lubm-0_3_9_noNeg.in";
-    private static final String INPUT_FILE = "in/eval/lubm-0_4_0_noNeg.in";
+    //private static final String INPUT_FILE = "in/eval/lubm-0_4_0_noNeg.in";
     //private static final String INPUT_FILE = "in/eval/lubm-0_4_9_noNeg.in";
     //private static final String INPUT_FILE = "in/eval/lubm-0_5_0_noNeg.in";
     //private static final String INPUT_FILE = "in/eval/lubm-0_5_9_noNeg.in";
 
     //private static final String INPUT_FILE = "in/toothache.in";
-    //private static final String INPUT_FILE = "in/multiple_obs/family3.in";
+    private static final String INPUT_FILE = "in/multiple_obs/family.in";
 
     public static void main(String[] args) throws Exception {
 
@@ -104,12 +104,16 @@ public class Main {
 
             /*Configuration.ALGORITHM*/
             //Configuration.ALGORITHM =Algorithm.MARCO;
-            AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO_REVERSE_LINEAR);
-            Configuration.ALGORITHM =Algorithm.MARCO_REVERSE_LINEAR;
+            //AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Configuration.ALGORITHM);
+            //Configuration.ALGORITHM =Algorithm.MARCO_REVERSE_LINEAR;
+            //System.out.println(Configuration.ALGORITHM);
+            /*AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO_REVERSE_QXP);
+            Configuration.ALGORITHM =Algorithm.MARCO_REVERSE_QXP;
             System.out.println(Configuration.ALGORITHM);
-            /*AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MHS_MXP);
-            Configuration.ALGORITHM =Algorithm.MHS_MXP;
-            System.out.println(Configuration.ALGORITHM);*/
+            solver.solve();*/
+            AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO);
+            Configuration.ALGORITHM =Algorithm.MARCO;
+            System.out.println(Configuration.ALGORITHM);
             solver.solve();
 
         } catch(Throwable e){

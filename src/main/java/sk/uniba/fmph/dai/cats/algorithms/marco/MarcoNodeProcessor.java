@@ -7,7 +7,9 @@ import sk.uniba.fmph.dai.cats.algorithms.TransformedAbducibles;
 import sk.uniba.fmph.dai.cats.algorithms.hst.MapArrayNumberedAxioms;
 import sk.uniba.fmph.dai.cats.data.Explanation;
 import sk.uniba.fmph.dai.cats.data_processing.ExplanationManager;
-
+import sk.uniba.fmph.dai.cats.common.StringFactory;
+import sk.uniba.fmph.dai.cats.events.EventPublisher;
+import sk.uniba.fmph.dai.cats.events.EventType;
 
 import java.util.BitSet;
 import java.util.HashSet;
@@ -436,8 +438,14 @@ public class MarcoNodeProcessor implements INodeProcessor {
 
     @Override
     public int findExplanations(Explanation explanation, boolean extractModel) {
-        Set<OWLAxiom> S = new HashSet<>(explanation.getAxioms()); //set of axioms that form the possible explanation
+        Set<OWLAxiom> S = new HashSet<>(explanation.getAxioms());//set of axioms that form the possible explanation
         BitSet mask = toMask(S); //bitmask representation of S
+        EventPublisher.publishGenericEvent(solver, EventType.MARCO_SET_PROCESSED);
+        System.out.println("findExplanations: " );
+        System.out.println("Current set: " + StringFactory.getRepresentation(S));
+        System.out.println("Tree level: " + solver.currentDepth);
+        System.out.println("Node depth: " + explanation.getDepth());
+        System.out.println("=================================================================");
 
         if (map.isKnown(mask)) { //status of S already known, skip it
             return 0;
@@ -447,6 +455,7 @@ public class MarcoNodeProcessor implements INodeProcessor {
         // if mask contains an inconsistent subset, the mask (S) is inconsistent
         if (map.hasInconsistentSubset(mask)) {
             map.markInconsistent(mask);
+            EventPublisher.publishGenericEvent(solver, EventType.MARCO_SET_INCONSISTENT);
             return 0;
         }
 
@@ -454,6 +463,7 @@ public class MarcoNodeProcessor implements INodeProcessor {
         // if mask is contained in a known consistent superset, the mask (S) is consistent
         if (map.hasConsistentSuperset(mask)) {
             map.markConsistent(mask);
+            EventPublisher.publishGenericEvent(solver, EventType.MARCO_SET_CONSISTENT);
             return 0;
         }
 
@@ -464,9 +474,11 @@ public class MarcoNodeProcessor implements INodeProcessor {
         // store the result (mark S as consistent/inconsistent) and add S to the set of explanations
         if (consistent) {
             map.markConsistent(mask);
+            EventPublisher.publishGenericEvent(solver, EventType.MARCO_SET_CONSISTENT);
             nonEntailing.add(toMask(grow(S)));
         } else {
             map.markInconsistent(mask);
+            EventPublisher.publishGenericEvent(solver, EventType.MARCO_SET_INCONSISTENT);
 
             solver.explanationManager.addPossibleExplanation(
                     solver.createExplanationFromAxioms(S)
@@ -582,13 +594,21 @@ public class MarcoNodeProcessor implements INodeProcessor {
 
     //Adds axioms while the set still does not entail the observation
     private Set<OWLAxiom> grow(Set<OWLAxiom> start) {
+        EventPublisher.publishGenericEvent(solver, EventType.MARCO_GROW_CALL);
         Set<OWLAxiom> grown = new HashSet<>(start);
+        System.out.println("grow start: " );
+        System.out.println("Current set: " + StringFactory.getRepresentation(grown));
+        System.out.println("Tree level: " + solver.currentDepth);
         for (int i = 1; i <= numbered.size(); i++) {
             OWLAxiom ax = numbered.getAxiomByIndex(i);
             if (ax == null || grown.contains(ax)) continue;
             grown.add(ax);
             if (!isConsistent(grown)) grown.remove(ax);
         }
+        System.out.println("grow end: " );
+        System.out.println("Current set: " + StringFactory.getRepresentation(grown));
+        System.out.println("Tree level: " + solver.currentDepth);
+        System.out.println("=================================================================");
         return grown;
     }
 

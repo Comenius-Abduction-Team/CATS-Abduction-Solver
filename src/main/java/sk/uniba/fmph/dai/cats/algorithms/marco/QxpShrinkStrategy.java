@@ -6,6 +6,7 @@ import sk.uniba.fmph.dai.cats.algorithms.ConsistencyChecker;
 import sk.uniba.fmph.dai.cats.algorithms.hst.MapArrayNumberedAxioms;
 import sk.uniba.fmph.dai.cats.algorithms.mxp.QxpNodeProcessor;
 import sk.uniba.fmph.dai.cats.data.Explanation;
+import sk.uniba.fmph.dai.cats.common.StringFactory;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -61,6 +62,8 @@ public class QxpShrinkStrategy implements ShrinkStrategy {
 
         consistencyChecker.turnMinimalityCheckingOn(minimalityPath);
 
+        System.out.println("QXP shrink input: " + StringFactory.getRepresentation(candidate));
+
         try {
             Explanation explanation =
                     qxpProcessor.runQxp(
@@ -70,6 +73,9 @@ public class QxpShrinkStrategy implements ShrinkStrategy {
                             false
                     );
 
+            Set<OWLAxiom> result = new HashSet<>(explanation.getAxioms());
+            System.out.println("QXP shrink result: " + StringFactory.getRepresentation(result));
+            System.out.println("=================================================================");
             return new HashSet<>(explanation.getAxioms());
         }
         finally {

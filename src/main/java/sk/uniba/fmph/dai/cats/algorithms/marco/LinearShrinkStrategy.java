@@ -2,6 +2,7 @@ package sk.uniba.fmph.dai.cats.algorithms.marco;
 
 import org.semanticweb.owlapi.model.OWLAxiom;
 import sk.uniba.fmph.dai.cats.algorithms.hst.MapArrayNumberedAxioms;
+import sk.uniba.fmph.dai.cats.common.StringFactory;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -17,6 +18,8 @@ public class LinearShrinkStrategy implements ShrinkStrategy {
     ) {
 
         Set<OWLAxiom> shrunk = new HashSet<>(candidate);
+        System.out.println("Linear shrink input: " + StringFactory.getRepresentation(shrunk));
+
 
         for (int i = 1; i <= numbered.size(); i++) {
 
@@ -32,7 +35,8 @@ public class LinearShrinkStrategy implements ShrinkStrategy {
                 shrunk.add(ax);
             }
         }
-
+        System.out.println("Linear shrink result: " + StringFactory.getRepresentation(shrunk));
+        System.out.println("=================================================================");
         return shrunk;
     }
 }

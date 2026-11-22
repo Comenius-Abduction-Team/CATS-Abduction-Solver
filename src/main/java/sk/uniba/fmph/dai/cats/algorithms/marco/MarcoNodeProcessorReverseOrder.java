@@ -342,6 +342,9 @@ import sk.uniba.fmph.dai.cats.algorithms.hst.MapArrayNumberedAxioms;
 import sk.uniba.fmph.dai.cats.algorithms.mxp.QxpNodeProcessor;
 import sk.uniba.fmph.dai.cats.data.Explanation;
 import sk.uniba.fmph.dai.cats.data_processing.ExplanationManager;
+import sk.uniba.fmph.dai.cats.common.StringFactory;
+import sk.uniba.fmph.dai.cats.events.EventPublisher;
+import sk.uniba.fmph.dai.cats.events.EventType;
 
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -418,10 +421,23 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
     public int findExplanations(Explanation explanation, boolean extractModel) {
         BitSet removed = toMask(new HashSet<>(explanation.getAxioms()));
 
+        Set<OWLAxiom> currentSet = toAxioms(complement(removed));
+        EventPublisher.publishGenericEvent(solver, EventType.MARCO_SET_PROCESSED);
+        System.out.println("findExplanations: " );
+        System.out.println("size: " + currentSet.size());
+        System.out.println("Current candidate set: " + StringFactory.getRepresentation(currentSet));
+        System.out.println("Tree level: " + solver.currentDepth);
+        System.out.println("Node depth: " + explanation.getDepth());
+
         int before = explanations.size();
         BitSet minimal = analyse(removed);
 
         deadEnd = (minimal == null);
+        if (deadEnd) {
+            EventPublisher.publishGenericEvent(solver, EventType.MARCO_SET_CONSISTENT);
+        } else {
+            EventPublisher.publishGenericEvent(solver, EventType.MARCO_SET_INCONSISTENT);
+        }
         return explanations.size() - before;
     }
 
@@ -507,6 +523,7 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
 
         // 4) the candidate entails the observation -> shrink to a minimal explanation
         //Set<OWLAxiom> shrunk = shrink(set);
+        EventPublisher.publishGenericEvent(solver, EventType.MARCO_SHRINK_CALL);
         Set<OWLAxiom> shrunk = shrinkStrategy.shrink(set,numbered, this::doesNotEntail);
         BitSet mask = toMask(shrunk);
 
@@ -519,13 +536,21 @@ public class MarcoNodeProcessorReverseOrder implements INodeProcessor {
 
     //Adds axioms while the set still does not entail the observation.
     private Set<OWLAxiom> grow(Set<OWLAxiom> start) {
+        EventPublisher.publishGenericEvent(solver, EventType.MARCO_GROW_CALL);
         Set<OWLAxiom> grown = new HashSet<>(start);
+        System.out.println("grow start: " );
+        System.out.println("Current set: " + StringFactory.getRepresentation(grown));
+        System.out.println("Tree level: " + solver.currentDepth);
         for (int i = 1; i <= numbered.size(); i++) {
             OWLAxiom ax = numbered.getAxiomByIndex(i);
             if (ax == null || grown.contains(ax)) continue;
             grown.add(ax);
             if (!doesNotEntail(grown)) grown.remove(ax);
         }
+        System.out.println("grow end: " );
+        System.out.println("Current set: " + StringFactory.getRepresentation(grown));
+        System.out.println("Tree level: " + solver.currentDepth);
+        System.out.println("=================================================================");
         return grown;
     }
 
