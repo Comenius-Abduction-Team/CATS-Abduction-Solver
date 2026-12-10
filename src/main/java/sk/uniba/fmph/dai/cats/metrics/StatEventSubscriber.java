@@ -30,9 +30,6 @@ public class StatEventSubscriber implements IEventSubscriber {
             case NODE_CREATED:
                 solver.currentLevel.createdNodes += 1;
                 break;
-            case NODE_CREATED:
-                solver.currentLevel.createdNodes += 1;
-                break;
             case EDGE_CREATED:
                 solver.currentLevel.createdEdges += 1;
                 break;
@@ -124,15 +121,6 @@ public class StatEventSubscriber implements IEventSubscriber {
             case MARCO_GROW_CALL:
                 solver.currentLevel.marcoGrowCalls++;
 
-            case MERGING_NODE:
-                solver.currentLevel.mergedNodes += 1;
-                break;
-            case DELETED_PROCESSED_NODE:
-                solver.currentLevel.deletedProcessed += 1;
-                break;
-            case DELETED_UNPROCESSED_NODE:
-                solver.currentLevel.deletedUnprocessed += 1;
-                break;
         }
 
     }

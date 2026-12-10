@@ -62,7 +62,7 @@ public class QxpShrinkStrategy implements ShrinkStrategy {
 
         consistencyChecker.turnMinimalityCheckingOn(minimalityPath);
 
-        System.out.println("QXP shrink input: " + StringFactory.getRepresentation(candidate));
+        //System.out.println("QXP shrink input: " + StringFactory.getRepresentation(candidate));
 
         try {
             Explanation explanation =
@@ -74,8 +74,8 @@ public class QxpShrinkStrategy implements ShrinkStrategy {
                     );
 
             Set<OWLAxiom> result = new HashSet<>(explanation.getAxioms());
-            System.out.println("QXP shrink result: " + StringFactory.getRepresentation(result));
-            System.out.println("=================================================================");
+            //System.out.println("QXP shrink result: " + StringFactory.getRepresentation(result));
+            //System.out.println("=================================================================");
             return new HashSet<>(explanation.getAxioms());
         }
         finally {

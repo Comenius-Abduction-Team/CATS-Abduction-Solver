@@ -311,12 +311,6 @@ public abstract class AlgorithmTestBase {
     private void setHsdagMxp(){abducer.setAlgorithm(Algorithm.HSDAG_MXP);}
 
 
-    private void setHsdag(){
-        abducer.setAlgorithm(Algorithm.HSDAG);
-    }
-
-    private void setHsdagMxp(){abducer.setAlgorithm(Algorithm.HSDAG_MXP);}
-
     private void setMarco(){
         abducer.setAlgorithm(Algorithm.MARCO);
     } //treba pridat Marco
@@ -532,88 +526,5 @@ public abstract class AlgorithmTestBase {
         setSymbolAbdNoNeg();
     }
 
-
-
-    void hsdag(){
-        setHsdag();
-    }
-
-    void hsdagNoNeg(){
-        setHsdag();
-        setNoNeg();
-    }
-
-    void hsdagSymbolAbd(){
-        setHsdag();
-        setSymbolAbd();
-    }
-
-    void hsdagSymbolAbdNoNeg(){
-        setHsdag();
-        setSymbolAbdNoNeg();
-    }
-
-    // ------- HS-DAG-MXP -------
-
-    void hsdagMxp(){
-        setHsdagMxp();
-    }
-
-    void hsdagMxpNoNeg(){
-        setHsdagMxp();
-        setNoNeg();
-    }
-
-    void hsdagMxpSymbolAbd(){
-        setHsdagMxp();
-        setSymbolAbd();
-    }
-
-    void hsdagMxpSymbolAbdNoNeg(){
-        setHsdagMxp();
-        setSymbolAbdNoNeg();
-    }
-
-    // ------- HS-DAG -------
-
-    void hsdag(){
-        setHsdag();
-    }
-
-    void hsdagNoNeg(){
-        setHsdag();
-        setNoNeg();
-    }
-
-    void hsdagSymbolAbd(){
-        setHsdag();
-        setSymbolAbd();
-    }
-
-    void hsdagSymbolAbdNoNeg(){
-        setHsdag();
-        setSymbolAbdNoNeg();
-    }
-
-    // ------- HS-DAG-MXP -------
-
-    void hsdagMxp(){
-        setHsdagMxp();
-    }
-
-    void hsdagMxpNoNeg(){
-        setHsdagMxp();
-        setNoNeg();
-    }
-
-    void hsdagMxpSymbolAbd(){
-        setHsdagMxp();
-        setSymbolAbd();
-    }
-
-    void hsdagMxpSymbolAbdNoNeg(){
-        setHsdagMxp();
-        setSymbolAbdNoNeg();
-    }
 
 }

@@ -34,14 +34,14 @@ public class Main {
     // files often used for manual testing
     //private static final String FAMILY_MULTI = "in/multiple_obs/family.in";
     //private static final String TOOTHACHE = "in/toothache.in";
-    private static final String TOOTHACHE = "in/toothache.in";
-
-    private static final String TEST1 = "D:\\studium\\diplom\\CATS_ver2\\CATS-Abduction-Solver\\in\\lubm_mhsmxp_testing_mykyta\\lubm_1.in";
-
-    private static final String INPUT_FILE = FAMILY_MULTI;//"D:\\studium\\diplom\\CATS_ver2\\CATS-Abduction-Solver\\in\\dl2025\\S4\\lubm-0_4_8_mhs-mxp_noneg.in";
     //private static final String INPUT_FILE = "in/toothache.in";
-    private static final String INPUT_FILE = "in/multiple_obs/family.in";
 
+    //private static final String INPUT_FILE = "C:/Users/LENOVO ThinkPad T14/Documents/IdeaProjects/CATS-Abduction-Solver/in/eval/lubm-0_1_0_noNeg.in";
+    //private static final String INPUT_FILE = "in/eval/lubm-0_1_1.in";
+    //private static final String INPUT_FILE = "in/multiple_obs/family.in";
+    //private static final String INPUT_FILE = "C:/Users/LENOVO ThinkPad T14/Documents/IdeaProjects/CATS-Abduction-Solver/in/eval_mhs/lubm-0_4_4_noNeg.in";
+
+    private static final String INPUT_FILE = "C:/Users/LENOVO ThinkPad T14/Documents/IdeaProjects/CATS-Abduction-Solver/in/multiple_obs/family.in";
     public static void main(String[] args) throws Exception {
 
 
@@ -115,13 +115,18 @@ public class Main {
             //AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Configuration.ALGORITHM);
             //Configuration.ALGORITHM =Algorithm.MARCO_REVERSE_LINEAR;
             //System.out.println(Configuration.ALGORITHM);
-            /*AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO_REVERSE_QXP);
+            AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO_REVERSE_QXP);
             Configuration.ALGORITHM =Algorithm.MARCO_REVERSE_QXP;
             System.out.println(Configuration.ALGORITHM);
-            solver.solve();*/
-            AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO);
+            /*AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO_REVERSE_LINEAR);
+            Configuration.ALGORITHM =Algorithm.MARCO_REVERSE_LINEAR;
+            System.out.println(Configuration.ALGORITHM);*/
+            /*AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MARCO);
             Configuration.ALGORITHM =Algorithm.MARCO;
-            System.out.println(Configuration.ALGORITHM);
+            System.out.println(Configuration.ALGORITHM);*/
+            /*AlgorithmSolver solver = AlgorithmSolverFactory.createConsoleSolver(metrics, Algorithm.MHS_MXP);
+            Configuration.ALGORITHM =Algorithm.MHS_MXP;
+            System.out.println(Configuration.ALGORITHM);*/
 
             Runtime runtime = Runtime.getRuntime();
             long usedMemoryBefore = runtime.totalMemory() - runtime.freeMemory();

@@ -99,16 +99,18 @@ public class TreeStats {
                 "duration",
                 "first explanation time",
                 "last explanation time",
-                "message",
-                "error",
-                "error message",
+                //"message",
+                //"error",
+                //"error message",
                 //"explanations"
-        ,
                 "MARCO processed sets",
                 "MARCO consistent sets",
                 "MARCO inconsistent sets",
                 "MARCO shrink calls",
                 "MARCO grow calls",
+                "message",
+                "error",
+                "error message",
                 "explanations"
         );
     }

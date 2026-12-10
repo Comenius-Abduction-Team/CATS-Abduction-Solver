@@ -441,11 +441,11 @@ public class MarcoNodeProcessor implements INodeProcessor {
         Set<OWLAxiom> S = new HashSet<>(explanation.getAxioms());//set of axioms that form the possible explanation
         BitSet mask = toMask(S); //bitmask representation of S
         EventPublisher.publishGenericEvent(solver, EventType.MARCO_SET_PROCESSED);
-        System.out.println("findExplanations: " );
-        System.out.println("Current set: " + StringFactory.getRepresentation(S));
-        System.out.println("Tree level: " + solver.currentDepth);
-        System.out.println("Node depth: " + explanation.getDepth());
-        System.out.println("=================================================================");
+        //System.out.println("findExplanations: " );
+        //System.out.println("Current set: " + StringFactory.getRepresentation(S));
+        //System.out.println("Tree level: " + solver.currentDepth);
+        //System.out.println("Node depth: " + explanation.getDepth());
+        //System.out.println("=================================================================");
 
         if (map.isKnown(mask)) { //status of S already known, skip it
             return 0;
@@ -596,19 +596,19 @@ public class MarcoNodeProcessor implements INodeProcessor {
     private Set<OWLAxiom> grow(Set<OWLAxiom> start) {
         EventPublisher.publishGenericEvent(solver, EventType.MARCO_GROW_CALL);
         Set<OWLAxiom> grown = new HashSet<>(start);
-        System.out.println("grow start: " );
-        System.out.println("Current set: " + StringFactory.getRepresentation(grown));
-        System.out.println("Tree level: " + solver.currentDepth);
+        //System.out.println("grow start: " );
+        //System.out.println("Current set: " + StringFactory.getRepresentation(grown));
+        //System.out.println("Tree level: " + solver.currentDepth);
         for (int i = 1; i <= numbered.size(); i++) {
             OWLAxiom ax = numbered.getAxiomByIndex(i);
             if (ax == null || grown.contains(ax)) continue;
             grown.add(ax);
             if (!isConsistent(grown)) grown.remove(ax);
         }
-        System.out.println("grow end: " );
-        System.out.println("Current set: " + StringFactory.getRepresentation(grown));
-        System.out.println("Tree level: " + solver.currentDepth);
-        System.out.println("=================================================================");
+        //System.out.println("grow end: " );
+        //System.out.println("Current set: " + StringFactory.getRepresentation(grown));
+        //System.out.println("Tree level: " + solver.currentDepth);
+        //System.out.println("=================================================================");
         return grown;
     }
 

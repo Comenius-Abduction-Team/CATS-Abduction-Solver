@@ -3,7 +3,5 @@
 -n: false
 -alg: mhs
 -r: pellet
--m
--t: 10
-// -d: 4
-// -debug: true
+-m: true
+-t: 7200

@@ -206,6 +206,10 @@ public enum Algorithm {
         if (isRootOnly())
             return new Optimisation[0];
 
+        //MARCO
+        if (isMarco()|| isMarcoReverseLinear() || isMarcoReverseQXP())
+           return new Optimisation[0];
+
         //MHS(-MXP), RCT(-MXP), HS-DAG(-MXP), HST(-MXP)
         return new Optimisation[]{Optimisation.MOVE_CONSISTENCY_CHECKS, Optimisation.SORT_MODEL};
     }
@@ -214,6 +218,10 @@ public enum Algorithm {
         //MXP, QXP
         if (isRootOnly())
             return new Optimisation[0];
+
+        //MARCO
+        if (isMarco()|| isMarcoReverseLinear() || isMarcoReverseQXP())
+           return new Optimisation[0];
 
         //MHS(-MXP), RCT(-MXP), HS-DAG(-MXP), HST(-MXP)
         return new Optimisation[]{Optimisation.MOVE_CONSISTENCY_CHECKS, Optimisation.TRIPLE_MXP,

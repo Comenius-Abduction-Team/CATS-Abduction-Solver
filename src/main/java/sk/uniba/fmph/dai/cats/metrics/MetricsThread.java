@@ -66,7 +66,7 @@ public class MetricsThread extends Thread {
             double measuredMemory = measureMemory();
             ExplanationLogger logger = explanationLogger;
             timeForMemoryUpdate += timeInterval;
-            if (logger != null && timeForMemoryUpdate >= 30) {
+            if (logger != null && timeForMemoryUpdate >= 30_000) {  //30 seconds
                 timeForMemoryUpdate = 0;
                 double elapsedMillis = (System.nanoTime() - memoryStartNanos) / 1_000_000.0;
                 logger.addRecordToMemoryLog(elapsedMillis + "," + measuredMemory + System.lineSeparator());

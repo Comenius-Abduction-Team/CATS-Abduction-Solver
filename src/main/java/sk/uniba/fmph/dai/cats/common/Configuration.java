@@ -46,7 +46,7 @@ public class Configuration {
     public static boolean LOGGING = true;
     public static boolean JSON_EXPORT = false;
     public static boolean MEMORY_LOGGING = false;
-    public static boolean JSON_EXPORT = false;
+
 
     public static boolean PARTIAL_LOGS = true;
 

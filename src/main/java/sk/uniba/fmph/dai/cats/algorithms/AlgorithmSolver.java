@@ -3,6 +3,7 @@ package sk.uniba.fmph.dai.cats.algorithms;
 import org.semanticweb.owlapi.model.OWLAxiom;
 import sk.uniba.fmph.dai.cats.algorithms.hsdag.HsdagBuilder;
 import sk.uniba.fmph.dai.cats.algorithms.hst.HstTreeBuilder;
+import sk.uniba.fmph.dai.cats.algorithms.marco.*;
 import sk.uniba.fmph.dai.cats.algorithms.mhs.MhsTreeBuilder;
 import sk.uniba.fmph.dai.cats.algorithms.mxp.MxpNodeProcessor;
 import sk.uniba.fmph.dai.cats.algorithms.mxp.QxpNodeProcessor;
@@ -131,6 +132,16 @@ public class AlgorithmSolver {
         }
         else if (algorithm.usesQxp())
             nodeProcessor = new QxpNodeProcessor(this);
+
+        else if (algorithm.isMarco()) {
+            nodeProcessor = new MarcoNodeProcessor(this);
+        }
+        else if (algorithm.isMarcoReverseLinear()) {
+            nodeProcessor = new MarcoNodeProcessorReverseOrder(this, ShrinkStrategyType.LINEAR);
+        }
+        else if (algorithm.isMarcoReverseQXP()) {
+            nodeProcessor = new MarcoNodeProcessorReverseOrder(this, ShrinkStrategyType.QXP);
+        }
         else
             nodeProcessor = new ClassicNodeProcessor(this);
 
@@ -143,6 +154,15 @@ public class AlgorithmSolver {
             treeBuilder = new RctTreeBuilder(this);
         else if (algorithm.isRootOnly())
             treeBuilder = new RootOnlyTreeBuilder(this);
+        else if (algorithm.isMarco()) {
+            treeBuilder = new MarcoTreeBuilder(this, (MarcoNodeProcessor) nodeProcessor);
+        }
+        else if (algorithm.isMarcoReverseLinear()) {
+            treeBuilder = new MarcoTreeBuilderReverseOrder(this, (MarcoNodeProcessorReverseOrder) nodeProcessor);
+        }
+        else if (algorithm.isMarcoReverseQXP()) {
+            treeBuilder = new MarcoTreeBuilderReverseOrder(this, (MarcoNodeProcessorReverseOrder) nodeProcessor);
+        }
         else
             treeBuilder = new MhsTreeBuilder(this);
     }

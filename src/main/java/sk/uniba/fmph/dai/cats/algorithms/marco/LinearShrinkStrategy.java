@@ -18,7 +18,7 @@ public class LinearShrinkStrategy implements ShrinkStrategy {
     ) {
 
         Set<OWLAxiom> shrunk = new HashSet<>(candidate);
-        System.out.println("Linear shrink input: " + StringFactory.getRepresentation(shrunk));
+        //System.out.println("Linear shrink input: " + StringFactory.getRepresentation(shrunk));
 
 
         for (int i = 1; i <= numbered.size(); i++) {
@@ -35,8 +35,8 @@ public class LinearShrinkStrategy implements ShrinkStrategy {
                 shrunk.add(ax);
             }
         }
-        System.out.println("Linear shrink result: " + StringFactory.getRepresentation(shrunk));
-        System.out.println("=================================================================");
+        //System.out.println("Linear shrink result: " + StringFactory.getRepresentation(shrunk));
+        //System.out.println("=================================================================");
         return shrunk;
     }
 }

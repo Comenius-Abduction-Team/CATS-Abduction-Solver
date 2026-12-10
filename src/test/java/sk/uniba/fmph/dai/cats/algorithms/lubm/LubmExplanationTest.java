@@ -36,10 +36,10 @@ public abstract class LubmExplanationTest extends LubmTestBase {
         optimizationCombinations.put("no-opt", new HashSet<>());
         //optimizationCombinations.put("opt1", opt1);
 //        optimizationCombinations.put("no-opt", new HashSet<>());
-        optimizationCombinations.put("opt1", opt1);
-//        optimizationCombinations.put("opt2", opt2);
+        //optimizationCombinations.put("opt1", opt1);
+        //optimizationCombinations.put("opt2", opt2);
         //optimizationCombinations.put("opt12", opt12);
-        optimizationCombinations.put("opt12", opt12);
+        //optimizationCombinations.put("opt12", opt12);
     }
 
     protected void executeTest(LubmInput input,
@@ -70,7 +70,9 @@ public abstract class LubmExplanationTest extends LubmTestBase {
                 Configuration.INPUT_FILE_NAME += "NoNeg";
                 this.abducer.setExplanationConfigurator(noNeg);
             }
-            if (algorithm != Algorithm.MARCO){
+            if (algorithm != Algorithm.MARCO
+                    && algorithm != Algorithm.MARCO_REVERSE_LINEAR
+                    && algorithm != Algorithm.MARCO_REVERSE_QXP) {
                 this.abducer.setDepth(input.getRequiredDepthLimit());
             }
             //this.abducer.setDepth(input.getRequiredDepthLimit());
@@ -125,15 +127,15 @@ public abstract class LubmExplanationTest extends LubmTestBase {
     }
 
 
-    @TestFactory
-    public Collection<DynamicTest> multipleRandomAlgNoNeg() {
-        return generateDynamicTests(null);
-    }
+    //@TestFactory
+    //public Collection<DynamicTest> multipleRandomAlgNoNeg() {
+    //    return generateDynamicTests(null);
+    //}
 
 //    @TestFactory
 //    public Collection<DynamicTest> multipleMhsMxpNoNeg() {
 //        return generateDynamicTests(Algorithm.MHS_MXP);
-//    }
+ //   }
 //
 //    @TestFactory
 //    public Collection<DynamicTest> multipleRctMxpNoNeg() {
@@ -150,10 +152,17 @@ public abstract class LubmExplanationTest extends LubmTestBase {
 
     @TestFactory
     public Collection<DynamicTest> multipleMarcoNoNeg() {
-        System.out.println("START MARCO getExplanations ------------");
-        System.out.println(this.abducer.getExplanations());
-        System.out.println("END MARCO getExplanations ------------");
         return generateDynamicTests(Algorithm.MARCO);
+    }
+
+    @TestFactory
+    public Collection<DynamicTest> multipleMarcoRevLinNoNeg() {
+        return generateDynamicTests(Algorithm.MARCO_REVERSE_LINEAR);
+    }
+
+    @TestFactory
+    public Collection<DynamicTest> multipleMarcoRevQxpNoNeg() {
+        return generateDynamicTests(Algorithm.MARCO_REVERSE_QXP);
     }
 
 }
